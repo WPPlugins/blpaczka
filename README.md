@@ -30,13 +30,14 @@ Aby skorzystać z wtyczki, załóż bezpłatne konto na [BLPaczka](https://blpac
 
 == Installation ==
 
+[Szczegółowa instrukcja PDF](https://plugins-instructions.s3.eu-central-1.amazonaws.com/BLPaczka+-+wtyczka+WooCommerce.pdf) 
+
 Aby zainstalować wtyczkę BLPaczka w swoim sklepie WooCommerce:
 
-1. Pobierz wtyczkę z WordPress.org.
-2. W panelu administracyjnym WordPress, przejdź do zakładki „Wtyczki" > „Dodaj nową", a następnie wskaż pobrany plik ZIP.
-3. Zainstaluj i aktywuj wtyczkę.
-4. Przejdź do WooCommerce > Ustawienia > BLPaczka, aby skonfigurować wtyczkę.
-5. Wygeneruj klucze API na [BLPaczka](https://blpaczka.com) i uzupełnij ustawienia wtyczki.
+1. Znajdź wtyczkę w sklepie WordPress (zakładka Wtyczki/Pluginy)
+2. Zainstaluj i aktywuj wtyczkę.
+3. Przejdź do WooCommerce > Ustawienia > BLPaczka, aby skonfigurować wtyczkę.
+4. Wygeneruj klucze API na [BLPaczka](https://blpaczka.com) i uzupełnij ustawienia wtyczki.
 
 W razie pytań skontaktuj się z nami poprzez [Formularz kontaktowy](https://blpaczka.com/contact).
 
@@ -50,11 +51,11 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 
 == Screenshots ==
 
-1. Ekran konfiguracji wtyczki.
-2. Wybór punktu nadawczego na mapie.
-3. Wycena przesyłki i generowanie etykiety.
-4. Historia zleceń i przesyłek.
-5. Podgląd szczegółów zlecenia.
+1. Mapa z punktami.
+2. Aktywacja wtyczki.
+3. Konfiguracja wtyczki.
+4. Konfiguracja sposób wysyłki.
+5. Wycena przesyłki i generowanie etykiety.
 
 
 == Changelog ==
@@ -64,6 +65,9 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 
 = 1.0.1 =
 * Poprawki bezpieczeństwa.
+
+= 1.0.2 =
+* Dodanie dokumentacji
 
 == English ==
 
@@ -103,11 +107,11 @@ Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
 
 == Screenshots ==
 
-1. Plugin configuration screen.\
-2. Selecting a shipping point on the map.
-3. Shipment pricing and label generation.
-4. Order and shipment history.
-5. Order details preview.
+1. Map with PUDO points.
+2. Activation of the plugin.
+3. Plugin configuration.
+4. Shipment configuration.
+5. Creating shipment and label generating.
 
 == Changelog ==
 
@@ -116,3 +120,6 @@ Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
 
 = 1.0.1 =
 * Security fixes
+
+= 1.0.2 =
+* Adding PDF instruction

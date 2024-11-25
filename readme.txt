@@ -3,7 +3,7 @@ Contributors: blpaczka
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.6.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -31,13 +31,14 @@ Wtyczka integruje się z serwisem BLPaczka. Korzystając z tej wtyczki, akceptuj
 
 == Installation ==
 
+[Szczegółowa instrukcja PDF](https://plugins-instructions.s3.eu-central-1.amazonaws.com/BLPaczka+-+wtyczka+WooCommerce.pdf)
+
 Aby zainstalować wtyczkę BLPaczka w swoim sklepie WooCommerce:
 
-1. Pobierz wtyczkę z WordPress.org.
-2. W panelu administracyjnym WordPress, przejdź do zakładki „Wtyczki” > „Dodaj nową”, a następnie wskaż pobrany plik ZIP.
-3. Zainstaluj i aktywuj wtyczkę.
-4. Przejdź do WooCommerce > Ustawienia > BLPaczka, aby skonfigurować wtyczkę.
-5. Wygeneruj klucze API na [BLPaczka](https://blpaczka.com) i uzupełnij ustawienia wtyczki.
+1. Znajdź wtyczkę w sklepie WordPress (zakładka Wtyczki/Pluginy)
+2. Zainstaluj i aktywuj wtyczkę.
+3. Przejdź do WooCommerce > Ustawienia > BLPaczka, aby skonfigurować wtyczkę.
+4. Wygeneruj klucze API na [BLPaczka](https://blpaczka.com) i uzupełnij ustawienia wtyczki.
 
 W razie pytań skontaktuj się z nami poprzez [Formularz kontaktowy](https://blpaczka.com/contact).
 
@@ -51,11 +52,11 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 
 == Screenshots ==
 
-1. Ekran konfiguracji wtyczki.
-2. Wybór punktu nadawczego na mapie.
-3. Wycena przesyłki i generowanie etykiety.
-4. Historia zleceń i przesyłek.
-5. Podgląd szczegółów zlecenia.
+1. Mapa z punktami.
+2. Aktywacja wtyczki.
+3. Konfiguracja wtyczki.
+4. Konfiguracja sposób wysyłki.
+5. Wycena przesyłki i generowanie etykiety.
 
 
 == Changelog ==
@@ -66,6 +67,5 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 = 1.0.1 =
 * Poprawki bezpieczeństwa.
 
-
-
-
+= 1.0.2 =
+* Dodanie dokumentacji
