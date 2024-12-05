@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.0.2
+ * Version:           1.0.3
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -28,6 +28,12 @@ if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
 	add_action( 'admin_notices', 'BLPACZKA_sandbox_notice' );
 } else {
 	define( 'BLPACZKA_API_URL', 'https://send.blpaczka.com' );
+}
+
+if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
+	define( 'BLPACZKA_MAP_URL', 'https://sandbox2409.blpaczka.com' );
+} else {
+	define( 'BLPACZKA_MAP_URL', 'https://api.blpaczka.com' );
 }
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -216,6 +222,7 @@ function BLPACZKA_enqueue_assets() {
 		wp_enqueue_script( 'shipment-form' );
 		wp_localize_script( 'shipment-form', 'blpaczkaData', [
 			'apiUrl'         => BLPACZKA_API_URL,
+			'mapUrl'         => BLPACZKA_MAP_URL,
 			'pluginDirUrl'   => plugin_dir_url( __FILE__ ),
 			'nonce'          => wp_create_nonce( 'wp_rest' ),
 			'flatRateValues' => BLPACZKA_get_all_flat_rate_instance_values(),
@@ -226,14 +233,13 @@ function BLPACZKA_enqueue_assets() {
 	wp_enqueue_style( 'blpaczka' );
 }
 
-
 function BLPACZKA_admin_enqueue_assets( $hook ) {
 	$screen = get_current_screen();
 	if ( ( $hook === 'edit.php' && $screen->post_type === 'shop_order' ) || ( $hook === 'post.php' && $screen->post_type === 'shop_order' ) || ( $hook === 'woocommerce_page_wc-orders' ) ) {
-		wp_register_script( 'blpaczka-admin-parcel-send', plugin_dir_url( __FILE__ ) . 'assets/blpaczka-admin-parcel-send.js', [ 'jquery' ], '1.0', true );
+		wp_register_script( 'blpaczka-admin-parcel-send', plugin_dir_url( __FILE__ ) . 'assets/blpaczka-admin-parcel-send.js', [ 'jquery', 'wp-api' ], '1.0', true );
 		wp_enqueue_script( 'blpaczka-admin-parcel-send' );
 		wp_localize_script( 'blpaczka-admin-parcel-send', 'blpaczkaData', [
-			'apiUrl'       => BLPACZKA_API_URL,
+			'apiUrl'       => BLPACZKA_MAP_URL,
 			'pluginDirUrl' => plugin_dir_url( __FILE__ ),
 			'nonce'        => wp_create_nonce( 'wp_rest' ),
 		] );

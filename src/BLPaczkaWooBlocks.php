@@ -1,7 +1,7 @@
 <?php
 /**
  * @package BLPaczka
- * @version 1.0.2
+ * @version 1.0.3
  */
 namespace BLPaczka\BLPaczkaWoocommerce;
 

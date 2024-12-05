@@ -50,7 +50,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Kod
                                 kuriera:</label>
                             <div class="col-sm-8 ">
-								<?php if ( ! empty( $shipping_settings['blpaczka_settings_courier'] && $shipping_settings['blpaczka_settings_courier'] !== 'dowolny' ) ): ?>
+								<?php if ( ! empty( $shipping_settings['blpaczka_settings_courier'] ) && $shipping_settings['blpaczka_settings_courier'] !== 'dowolny' ): ?>
                                     <input type="text" class="form-control" id="courier_code"
                                            name="CourierSearch.courier_code"
                                            value="<?php echo esc_attr($shipping_settings['blpaczka_settings_courier']); ?>"

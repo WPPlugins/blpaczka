@@ -2,6 +2,7 @@ const $ = jQuery
 
 $(document).ready(function () {
     const blpaczkaApiUrl = blpaczkaData['apiUrl'];
+    const blpaczkaMapUrl = blpaczkaData['apiUrl'];
     const nonce = blpaczkaData['nonce'];
 
     $.ajaxSetup({
@@ -79,7 +80,7 @@ $(document).ready(function () {
                             class: 'blpaczka-point-modal-btn',
                             type: 'button'
                         });
-                        var BLPACZKA_map_address = blpaczkaApiUrl + '/pudo-map?api_type=' + response['courier'] + '&postalCode=' + postalCode;
+                        var BLPACZKA_map_address = blpaczkaMapUrl + '/pudo-map?api_type=' + response['courier'] + '&postalCode=' + postalCode;
 
                         window.addEventListener('message', function (event) {
                             if (getDomain(event.origin) !== getDomain(blpaczkaApiUrl)) return;
@@ -210,4 +211,3 @@ $(document).ready(function () {
         return parts.slice(-2).join('.');
     }
 });
-
