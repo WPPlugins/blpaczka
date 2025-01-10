@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 $is_cod_payment = $orderData['payment_method'] === 'cod';
 $cod_amount = $is_cod_payment ? $orderSum : 0;
+$insuranceValue = BLPACZKA_calculate_insurance($orderSum, $is_cod_payment);
 ?>
 
 <form>
@@ -132,20 +133,27 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                value="<?php echo esc_attr(get_option( 'blpaczka_package_height' )); ?>">
 
         <input type="text" class="form-control" id="blpaczka_package_content"
-               name="Cart.0.Order.package_content" min="0"
-               value="<?php echo esc_attr(get_option( 'blpaczka_package_content' )); ?>">
+               name="Cart.0.Order.package_content"
+               value="<?php
+               $packageContent = get_option('blpaczka_package_content');
+               echo esc_attr(!empty($packageContent) ? $packageContent : 'Zamówienie: #'.$orderId); ?>">
 
-        <input type="number" class="form-control" id="orderSum" name="CourierSearch.cover" min="0"
-               value="<?php echo esc_attr($orderSum); ?>">
 
-        <input type="number" class="form-control" id="uptake" name="CourierSearch.uptake" min="0"
-               min="0"
-               value="<?php echo esc_attr($cod_amount); ?>">
+        <input type="number" class="form-control" id="orderSum" name="CourierSearch.cover" min="0" step="0.01"
+               value="<?php echo esc_attr($insuranceValue); ?>">
 
+        <?php if  ($cod_amount > 0): ?>
+        <input type="number" class="form-control" id="uptake" name="CourierSearch.uptake"
+               min="0" step="0.01"
+               value="<?php echo esc_attr(number_format((float)$cod_amount??0, 2, '.', '')); ?>">
+        <?php endif; ?>
+
+        <input type="hidden" name="CourierSearch.sortable" value="false">
         <input class="form-check-input" type="checkbox" id="sortable"
                name="CourierSearch.sortable" <?php echo get_option( 'blpaczka_package_sortable' ) === 'yes' ? 'checked' : ''; ?>
         >
 
+        <input type="hidden" name="CourierSearch.no_pickup" value="false">
         <input class="form-check-input" type="checkbox" id="no_pickup"
                name="CourierSearch.no_pickup" <?php echo get_option( 'blpaczka_package_no_pickup' ) === 'yes' ? 'checked' : ''; ?>
         >
@@ -153,23 +161,23 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                name="Cart.0.Order.pickup_date"
                value="<?php echo esc_attr( gmdate( 'Y-m-d', strtotime( '+1 day' ) ) ); ?>"
         >
-        <input class="form-control" type="number" id="pickup_ready_time"
-               name="Cart.0.Order.pickup_ready_time"
+        <input class="form-control" type="time" id="pickup_ready_time"
+               name="pickup_ready_time"
                value="<?php echo esc_attr(get_option( 'blpaczka_package_pickup_ready_time' )) ?: ''; ?>"
         >
-        <input class="form-control" type="number" id="pickup_ready_time_minute"
-               name="Cart.0.Order.pickup_ready_time_minute"
-               value="<?php echo esc_attr(get_option( 'blpaczka_package_pickup_ready_time_minute' )) ?: ''; ?>"
-        >
-        <input class="form-control" type="number" id="pickup_close_time"
-               name="Cart.0.Order.pickup_close_time"
+<!--        <input class="form-control" type="number" id="pickup_ready_time_minute"-->
+<!--               name="Cart.0.Order.pickup_ready_time_minute"-->
+<!--               value="--><?php //echo esc_attr(get_option( 'blpaczka_package_pickup_ready_time_minute' )) ?: ''; ?><!--"-->
+<!--        >-->
+        <input class="form-control" type="time" id="pickup_close_time"
+               name="pickup_close_time"
                value="<?php echo esc_attr(get_option( 'blpaczka_package_pickup_close_time' )) ?: ''; ?>"
         >
 
-        <input class="form-control" type="number" id="pickup_close_time_minute"
-               name="Cart.0.Order.pickup_close_time_minute"
-               value="<?php echo esc_attr(get_option( 'blpaczka_package_pickup_close_time_minute' )) ?: ''; ?>"
-        >
+<!--        <input class="form-control" type="number" id="pickup_close_time_minute"-->
+<!--               name="Cart.0.Order.pickup_close_time_minute"-->
+<!--               value="--><?php //echo esc_attr(get_option( 'blpaczka_package_pickup_close_time_minute' )) ?: ''; ?><!--"-->
+<!--        >-->
 
         <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.name"
                value="<?php echo esc_attr(get_option( 'blpaczka_sender_name' )); ?>" data-key="company_name"
@@ -206,7 +214,8 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                value="<?php echo esc_attr($orderData['shipping']['first_name'] . ' ' . $orderData['shipping']['last_name']); ?>"
         >
         <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.taker_phone"
-               value="<?php echo esc_attr($orderData['billing']['phone']); ?>">
+               value="<?php echo esc_attr(str_replace(' ', '', $orderData['billing']['phone'])); ?>">
+
         <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.taker_email"
                value="<?php echo esc_attr($orderData['billing']['email']); ?>">
 		<?php if ( ! empty( $selectedPoint ) ): ?>
@@ -234,8 +243,28 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                value="<?php echo esc_attr($orderData['shipping']['city']); ?>">
     </div>
     <?php
+
+    $templates = get_option('blpaczka_templates', []);
+    if (!empty($templates)): ?>
+    <select  name="template_select" class=" template_select">
+        <?php if (!empty($templates)): ?>
+            <option value=""><?php esc_html_e('Domyślnie', 'blpaczka'); ?></option>
+            <?php foreach ($templates as $slug => $template): ?>
+                <option value="<?php echo esc_attr($slug); ?>">
+                    <?php echo esc_html($template['Nazwa szablonu'] ?? $slug); ?>
+                </option>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <option value=""><?php esc_html_e('Brak stworzonych szablonów', 'blpaczka'); ?></option>
+        <?php endif; ?>
+    </select>
+
+
+    <?php
+        endif;
+
    if (!empty($shipping_settings['blpaczka_settings_courier'])): ?>
-        <button type="submit" class="create-order-list-button button-secondary">Szybkie zamówienie
+        <button type="submit" class="create-order-list-button button-secondary">Zamów
             - <?php echo esc_html(ucfirst($shipping_settings['blpaczka_settings_courier'])); ?> 🚚
         </button>
     <?php else: ?>

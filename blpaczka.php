@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.0.3
+ * Version:           1.1.0
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -43,6 +43,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/src/settings.php';
 require_once __DIR__ . '/src/BLPaczkaRestRoutes.php';
+
+if (is_admin())
+require_once __DIR__ . '/src/BLPaczkaTemplates.php';
+
+
 
 use BLPaczka\BLPaczkaWoocommerce\BLPaczkaWooBlocks;
 
@@ -283,6 +288,33 @@ function BLPACZKA_api_download_waybill( WP_REST_Request $request ) {
 	BLPACZKA_downloadMergedWaybills( [ $request->get_param( 'id' ) ], $request->get_param( 'LBL' ) == 1 ? 'LBL' : 'A4' );
 }
 
+function parseAddress(string $address): array {
+    $street = '';
+    $houseNumber = '';
+    $apartmentNumber = '';
+
+    $address = trim(preg_replace('/\s+/', ' ', $address));
+
+    $pattern = '/^([\p{L}\d\s.,-]+?)\s+(\d+[a-zA-Z\-]*)\s*(?:[\/\s]*(lok\.?|m\.?|)(\d*[a-zA-Z]*))?$/u';
+
+    if (preg_match($pattern, $address, $matches)) {
+        $street = trim($matches[1] ?? '');
+        $houseNumber = trim($matches[2] ?? '');
+        $apartmentNumber = trim($matches[4] ?? '');
+    } else {
+        if (function_exists('wc_get_logger')) {
+            $logger = wc_get_logger();
+            $logger->error("Nie udało się rozpoznać adresu: $address", ['source' => 'parseAddress']);
+        }
+    }
+
+    return [
+        'street' => $street,
+        'houseNumber' => $houseNumber,
+        'apartmentNumber' => $apartmentNumber,
+    ];
+}
+
 function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
 	$order = wc_get_order( BLPACZKA_get_order_id( $post ) );
 	if ( ! $order ) {
@@ -297,20 +329,16 @@ function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
 
 	$orderSum = $orderTotal - $shippingTotal;
 
-	$patternToExplodeAddress = '/^(.*?)\s+(\d+(?:\s*m)?)(?:\s*(?:m|\/)\.?(\w+))?(?:,\s*(\w+))?\s*$/';
-	$street                  = '';
-	$houseNumber             = '';
-	$apartmentNumber         = '';
+    $address = $orderData['shipping']['address_1'] . ' ' . $orderData['shipping']['address_2'];
+    $result = parseAddress($address);
 
-	$address = $orderData['shipping']['address_1'] . ' ' . $orderData['shipping']['address_2'];
+    $street          = $result['street'] ?? '';
+    $houseNumber     = $result['houseNumber'] ?? '';
+    $apartmentNumber = $result['apartmentNumber'] ?? '';
 
-	if ( preg_match( $patternToExplodeAddress, trim( $address ), $matches ) ) {
-		$street          = $matches[1] ?? '';
-		$houseNumber     = $matches[2] ?? '';
-		$apartmentNumber = $matches[3] ?? '';
-	}
 
-	if ( BLPACZKA_is_HPOS() ) {
+
+    if ( BLPACZKA_is_HPOS() ) {
 		$blpaczkaOrderId = $order->get_meta( 'BLPACZKA_blpaczka_order_id' );
 	} else {
 		$blpaczkaOrderId = get_post_meta( $post->ID, 'BLPACZKA_blpaczka_order_id', true );
@@ -451,11 +479,6 @@ function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order )
 				$option_key        = "woocommerce_flat_rate_{$shippingInstanceId}_settings";
 				$shipping_settings = get_option( $option_key );
 
-				$patternToExplodeAddress = '/^(.*?)\s+(\d+(?:\s*m)?)(?:\s*(?:m|\/)\.?(\w+))?(?:,\s*(\w+))?\s*$/';
-				$street                  = '';
-				$houseNumber             = '';
-				$apartmentNumber         = '';
-
 				$orderData = BLPACZKA_get_order_data( $order );
 
 				$orderTotal    = floatval( $orderData['total'] ?? 0.0 );
@@ -465,11 +488,11 @@ function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order )
 
 				$address = $orderData['shipping']['address_1'] . ' ' . $orderData['shipping']['address_2'];
 
-				if ( preg_match( $patternToExplodeAddress, trim( $address ), $matches ) ) {
-					$street          = $matches[1] ?? '';
-					$houseNumber     = $matches[2] ?? '';
-					$apartmentNumber = $matches[3] ?? '';
-				}
+                $result = parseAddress($address);
+
+                $street          = $result['street'] ?? '';
+                $houseNumber     = $result['houseNumber'] ?? '';
+                $apartmentNumber = $result['apartmentNumber'] ?? '';
 
 				if ( BLPACZKA_is_HPOS() ) {
 					$order         = is_a( $order, WC_Order::class ) ? $order : wc_get_order( $order );
@@ -622,3 +645,17 @@ function BLPACZKA_get_all_flat_rate_instance_values() {
 
 	return $flat_rate_instances;
 }
+
+function BLPACZKA_calculate_insurance($orderSum, $isCod) {
+    $autoPrepaidInsurance = get_option('blpaczka_auto_prepaid_insurance') === 'yes';
+    $fixedPrepaidInsurance =  get_option('blpaczka_fixed_prepaid_insurance', 0);
+    $autoCodInsurance = get_option('blpaczka_auto_cod_insurance') === 'yes';
+    $fixedCodInsurance = get_option('blpaczka_fixed_cod_insurance', 0);
+
+    if (!$isCod) {
+        return $autoPrepaidInsurance ? $orderSum : $fixedPrepaidInsurance;
+    }
+
+    return $autoCodInsurance ? $orderSum : $fixedCodInsurance;
+}
+

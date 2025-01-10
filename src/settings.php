@@ -1,7 +1,8 @@
 <?php
+
 /**
  * @package BLPaczka
- * @version 1.0.3
+ * @version 1.1.0
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
@@ -252,6 +253,48 @@ function BLPACZKA_get_custom_settings() {
 				'type' => 'sectionend',
 				'id'   => 'custom_settings_overview',
 			],
+
+			[
+				'title' => 'Ustawienia ubezpieczeń',
+				'type'  => 'title',
+				'id'    => 'blpaczka_insurance_settings',
+			],
+			[
+				'title'   => 'Ubezpieczenie przesyłki przedpłaconej',
+				'type'    => 'checkbox',
+				'id'      => 'blpaczka_auto_prepaid_insurance',
+				'default' => 'no',
+				'desc'    => 'Zaznacz, aby automatycznie ustawić ubezpieczenie przesyłki przedpłaconej na sumę produktów zamówienia',
+			],
+			[
+				'title'   => 'Stała wartość ubezpieczenia przesyłki przedpłaconej (zł)',
+				'type'    => 'number',
+				'id'      => 'blpaczka_fixed_prepaid_insurance',
+				'default' => '0',
+				'custom_attributes' => ['step' => '0.01', 'min' => '0'],
+				'desc'    => 'Wprowadź stałą wartość ubezpieczenia dla przesyłki przedpłaconej, jeśli opcja automatyczna jest wyłączona',
+			],
+			[
+				'title'   => 'Ubezpieczenie przesyłki pobraniowej',
+				'type'    => 'checkbox',
+				'id'      => 'blpaczka_auto_cod_insurance',
+				'default' => 'no',
+				'desc'    => 'Zaznacz, aby automatycznie ustawić ubezpieczenie przesyłki pobraniowej na sumę produktów zamówienia',
+			],
+			[
+				'title'   => 'Stała wartość ubezpieczenia przesyłki pobraniowej (zł)',
+				'type'    => 'number',
+				'id'      => 'blpaczka_fixed_cod_insurance',
+				'css'     => 'min-width:300px;',
+				'default' => '0',
+				'custom_attributes' => ['step' => '0.01', 'min' => '0'],
+				'desc'    => 'Wprowadź stałą wartość ubezpieczenia dla przesyłki pobraniowej, jeśli opcja automatyczna jest wyłączona',
+			],
+			[
+				'type' => 'sectionend',
+				'id'   => 'blpaczka_insurance_settings',
+			],
+
 		];
 	}
 
@@ -262,6 +305,38 @@ function BLPACZKA_action_woocommerce_settings_blpaczka_settings() {
 	$settings = BLPACZKA_get_custom_settings();
 
 	WC_Admin_Settings::output_fields( $settings );
+    ?>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const prepaidCheckbox = document.querySelector('#blpaczka_auto_prepaid_insurance');
+        const prepaidInput = document.querySelector('#blpaczka_fixed_prepaid_insurance');
+        const codCheckbox = document.querySelector('#blpaczka_auto_cod_insurance');
+        const codInput = document.querySelector('#blpaczka_fixed_cod_insurance');
+
+        function toggleInputState(checkbox, input) {
+            if (checkbox.checked) {
+                input.disabled = true;
+                input.value = '';
+            } else {
+                input.disabled = false;
+            }
+        }
+
+        prepaidCheckbox.addEventListener('change', function () {
+            toggleInputState(prepaidCheckbox, prepaidInput);
+        });
+
+        codCheckbox.addEventListener('change', function () {
+            toggleInputState(codCheckbox, codInput);
+        });
+
+        toggleInputState(prepaidCheckbox, prepaidInput);
+        toggleInputState(codCheckbox, codInput);
+    });
+
+
+	</script>
+<?php
 }
 
 function BLPACZKA_action_woocommerce_settings_save_blpaczka_settings() {
@@ -338,24 +413,28 @@ function BLPACZKA_enqueue_admin_scripts( $hook_suffix ) {
 			'couriersRequirePudo' => BLPACZKA_PUDO_REQUIRED,
 			'nonce'               => wp_create_nonce( 'wp_rest' ),
 		] );
+
 	}
+
+    wp_enqueue_script('selectize-js', 'https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js', array('jquery'), null, true);
+    wp_enqueue_style('selectize-css', 'https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.min.css', array(), null);
+
 }
 
-add_filter( 'woocommerce_shipping_instance_form_fields_flat_rate', 'BLPACZKA_add_custom_shipping_option' );
+add_action( 'woocommerce_init', function () {
+    $shipping_methods = WC()->shipping->get_shipping_methods();
+    foreach ( $shipping_methods as $shipping_method ) {
+        add_filter( 'woocommerce_shipping_instance_form_fields_' . $shipping_method->id,
+            'BLPACZKA_add_custom_shipping_option' );
+    }
+} );
+
+
+
+
 add_action( 'woocommerce_sections_blpaczka_settings', 'BLPACZKA_action_woocommerce_sections_blpaczka_settings', 10 );
 add_action( 'woocommerce_settings_blpaczka_settings', 'BLPACZKA_action_woocommerce_settings_blpaczka_settings', 10 );
 add_action( 'woocommerce_settings_save_blpaczka_settings', 'BLPACZKA_action_woocommerce_settings_save_blpaczka_settings', 10 );
 add_action( 'woocommerce_settings_tabs_blpaczka_settings', 'BLPACZKA_your_custom_html_output' );
 add_filter( 'woocommerce_settings_tabs_array', 'BLPACZKA_filter_woocommerce_settings_tabs_array', 99 );
 add_action( 'admin_enqueue_scripts', 'blpaczka_enqueue_admin_scripts' );
-
-
-
-
-
-
-
-
-
-
-

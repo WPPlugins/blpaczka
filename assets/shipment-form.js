@@ -4,6 +4,13 @@ $(document).ready(function () {
     const blpaczkaApiUrl = blpaczkaData['apiUrl'];
     const blpaczkaMapUrl = blpaczkaData['apiUrl'];
     const nonce = blpaczkaData['nonce'];
+    const paczkomatyCodes = [
+        'paczkomaty',
+        'paczkomaty_allegro_smart',
+        'paczkomaty_eco',
+        'paczkomaty_to_door',
+        'inpost_eco',
+    ];
 
     $.ajaxSetup({
         beforeSend: function (xhr) {
@@ -80,7 +87,10 @@ $(document).ready(function () {
                             class: 'blpaczka-point-modal-btn',
                             type: 'button'
                         });
-                        var BLPACZKA_map_address = blpaczkaMapUrl + '/pudo-map?api_type=' + response['courier'] + '&postalCode=' + postalCode;
+
+                        var courierCode = getCourierCode(response['courier']);
+
+                        var BLPACZKA_map_address = blpaczkaMapUrl + '/pudo-map?api_type=' + courierCode + '&postalCode=' + postalCode;
 
                         window.addEventListener('message', function (event) {
                             if (getDomain(event.origin) !== getDomain(blpaczkaApiUrl)) return;
@@ -169,7 +179,9 @@ $(document).ready(function () {
                 document.getElementById('blpaczka-point').value = '';
                 var postalCodeSelector = $('#ship-to-different-address-checkbox').is(':checked') ? $('#shipping_postcode') : $('#billing_postcode');
                 var postalCode = postalCodeSelector.val().replace('-', '');
-                var BLPACZKA_map_address = blpaczkaApiUrl + '/pudo-map?api_type=' + $('.blpaczka-selected-courier-code').val() + '&postalCode=' + postalCode;
+                var courierCode = getCourierCode($('.blpaczka-selected-courier-code').val());
+
+                var BLPACZKA_map_address = blpaczkaApiUrl + '/pudo-map?api_type=' + courierCode + '&postalCode=' + postalCode;
                 var BLPACZKA_modal = ` 
                                     <div id="blpaczka-point-checkout-modal">
                                         <div class="blpaczka-point-modal-content">
@@ -209,5 +221,13 @@ $(document).ready(function () {
         const hostname = new URL(url).hostname;
         const parts = hostname.split('.');
         return parts.slice(-2).join('.');
+    }
+
+    function getCourierCode(courierCode) {
+        if (paczkomatyCodes.includes(courierCode)) {
+            courierCode = 'paczkomaty';
+        }
+
+        return courierCode;
     }
 });

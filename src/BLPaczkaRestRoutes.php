@@ -1,7 +1,7 @@
 <?php
 /**
  * @package BLPaczka
- * @version 1.0.3
+ * @version 1.1.0
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
@@ -60,6 +60,12 @@ function BLPACZKA_create_order(WP_REST_Request $request)
         }
         unset($requestBody['pickup_close_time']);
     }
+    if (!empty($requestBody['CourierSearch']['sortable'])) {
+        $requestBody['CourierSearch']['sortable'] = $requestBody['CourierSearch']['sortable'] === 'false' ? false : true;
+    }
+    if (!empty($requestBody['CourierSearch']['no_pickup'])) {
+        $requestBody['CourierSearch']['no_pickup'] = $requestBody['CourierSearch']['no_pickup'] === 'false' ? false : true;
+    }
 
     $postId = $requestBody['post_id'];
     unset($requestBody['post_id']);
@@ -108,6 +114,13 @@ function BLPACZKA_get_valuation(WP_REST_Request $request)
 {
     $url = BLPACZKA_API_URL . '/api/getValuation.json';
     $requestBody = json_decode($request->get_body(), true);
+
+    if (!empty($requestBody['CourierSearch']['sortable'])) {
+        $requestBody['CourierSearch']['sortable'] = $requestBody['CourierSearch']['sortable'] === 'false' ? false : true;
+    }
+    if (!empty($requestBody['CourierSearch']['no_pickup'])) {
+        $requestBody['CourierSearch']['no_pickup'] = $requestBody['CourierSearch']['no_pickup'] === 'false' ? false : true;
+    }
 
     $requestBody['CourierSearch']['postal_delivery'] = $requestBody['Cart'][0]['Order']['taker_postal'];
     $requestBody['CourierSearch']['postal_sender'] = $requestBody['Cart'][0]['Order']['postal'];

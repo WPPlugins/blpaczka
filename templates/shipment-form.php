@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 $is_cod_payment = $orderData['payment_method'] === 'cod';
+$insuranceValue = BLPACZKA_calculate_insurance($orderSum, $is_cod_payment);
 $cod_amount = $is_cod_payment ? $orderSum : 0;
 ?>
 
@@ -30,7 +31,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
         <div class="container" style="margin-left: 0; margin-right: 0;">
 			<?php
 			if ( empty( get_option( 'blpaczka_auth_key' ) ) || empty( get_option( 'blpaczka_auth_login' ) ) ) {
-				echo '<p style="color: #4285F4;">Możesz ustawić autoryzację w ustawieniach wtyczki BLPaczka</p>';
+				echo '<p style="color: #4285F4;">Musisz ustawić autoryzację w ustawieniach wtyczki BLPaczka</p>';
 			}
 			?>
             <input type="hidden" id="auth_login" name="auth.login"
@@ -44,13 +45,54 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                 <div class="blpaczka-row">
                     <div class="col col-6">
                         <h1 class="py-1">Dane przesyłki📦:</h1>
+                        <div class="form-group">
+                            <?php
+                            $templates = get_option('blpaczka_templates', []);
+                            if (!empty($templates)): ?>
+                                <select  name="template_select" class=" template_select">
+                                    <?php if (!empty($templates)): ?>
+                                        <option value=""><?php esc_html_e('Domyślnie', 'blpaczka'); ?></option>
+                                        <?php foreach ($templates as $slug => $template): ?>
+                                            <option value="<?php echo esc_attr($slug); ?>">
+                                                <?php echo esc_html($template['Nazwa szablonu'] ?? $slug); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <option value=""><?php esc_html_e('Brak stworzonych szablonów', 'blpaczka'); ?></option>
+                                    <?php endif; ?>
+                                </select>
+                            <?php endif; ?>
+
+                            <script>
+                                jQuery(document).ready(function($) {
+                                    const templates = <?php echo json_encode(get_option('blpaczka_templates', [])); ?>;
+
+                                    $('.template_select').selectize({
+                                        placeholder: 'Wybierz szablon',
+                                        onChange: function(value) {
+                                            if (templates[value]) {
+                                                const template = templates[value];
+                                                $('#type').val(template['Typ paczki'] || 'package').trigger('change');
+                                                $('#weight').val(template['Waga paczki (kg)'] || '');
+                                                $('#side_x').val(template['Długość paczki (cm)'] || '');
+                                                $('#side_y').val(template['Szerokość paczki (cm)'] || '');
+                                                $('#side_z').val(template['Wysokość paczki (cm)'] || '');
+                                                $('#sortable').prop('checked', template['Paczka sortowalna (paczka o&nbsp;kształcie prostopadłościanu)'] || false);
+                                                $('#no_pickup').prop('checked', template['Nie zamawiaj podjazdu'] || false);
+                                            }
+                                        }
+                                    });
+                                });
+
+                            </script>
+                        </div>
 
                         <div class="form-group row py-1">
                             <label for="courier_code"
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Kod
                                 kuriera:</label>
                             <div class="col-sm-8 ">
-								<?php if ( ! empty( $shipping_settings['blpaczka_settings_courier'] ) && $shipping_settings['blpaczka_settings_courier'] !== 'dowolny' ): ?>
+								<?php if ( ! empty( $shipping_settings['blpaczka_settings_courier'] && $shipping_settings['blpaczka_settings_courier'] !== 'dowolny' ) ): ?>
                                     <input type="text" class="form-control" id="courier_code"
                                            name="CourierSearch.courier_code"
                                            value="<?php echo esc_attr($shipping_settings['blpaczka_settings_courier']); ?>"
@@ -203,7 +245,8 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="blpaczka_package_content"
                                        name="Cart.0.Order.package_content" min="0"
-                                       value="<?php echo esc_attr(get_option( 'blpaczka_package_content' )); ?>" required>
+                                       value="<?php echo esc_attr(get_option( 'blpaczka_package_content' )?get_option( 'blpaczka_package_content' ):('Zamówienie: #'.$orderId)); ?>
+                                " required>
                             </div>
                         </div>
 
@@ -211,9 +254,9 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                             <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"
                                    for="orderSum">Ubezpieczenie (w zł):</label>
                             <div class="col-sm-8">
-                                <input type="number" class="form-control" id="orderSum" name="CourierSearch.cover"
-                                       min="0"
-                                       value="<?php echo esc_attr($orderSum); ?>">
+                                <input type="text" class="form-control" id="orderSum" name="CourierSearch.cover"
+                                       min="0" step="0.01"
+                                       value="<?php echo esc_attr($insuranceValue); ?>">
                             </div>
                         </div>
 
@@ -233,6 +276,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                    class="col-sm-4  col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Sortowalne:</label>
                             <div class="col-sm-8">
                                 <div class="form-check">
+                                    <input type="hidden" name="CourierSearch.sortable" value="false">
                                     <input class="form-check-input" type="checkbox" id="sortable"
                                            name="CourierSearch.sortable" <?php echo esc_html(get_option( 'blpaczka_package_sortable' ) === 'yes' ? 'checked' : ''); ?>
                                     >
@@ -245,6 +289,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                 podjazdu kuriera:</label>
                             <div class="col-sm-8">
                                 <div class="form-check">
+                                    <input type="hidden" name="CourierSearch.no_pickup" value="false">
                                     <input class="form-check-input" type="checkbox" id="no_pickup"
                                            name="CourierSearch.no_pickup" <?php echo esc_html(get_option( 'blpaczka_package_no_pickup' ) === 'yes' ? 'checked' : ''); ?>
                                     >
@@ -422,7 +467,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                             telefonu:</label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.taker_phone"
-                                       value="<?php echo esc_attr($orderData['billing']['phone']); ?>" required>
+                                       value="<?php echo esc_attr(str_replace(' ', '', $orderData['billing']['phone'])); ?>" required>
                             </div>
                         </div>
 

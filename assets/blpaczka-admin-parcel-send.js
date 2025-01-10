@@ -24,6 +24,26 @@ jQuery(document).ready(function ($) {
         });
     });
 
+    $('.blpaczka-shipment-form-list').on('click', function (event) {
+        event.stopPropagation();
+    });
+    $('.selectize-control').on('click', function (event) {
+        event.stopPropagation();
+    });
+
+    $('.blpaczka-shipment-form-list').on('click', function (event) {
+        event.stopPropagation();
+    });
+
+    $('.blpaczka-column').find('*').on('click', function (event) {
+        event.stopPropagation();
+    });
+
+    $('.column-blpaczka-column').on('click', function (event) {
+        event.stopPropagation()
+        event.preventDefault()
+    })
+
     $('#create-order').on('click', function (e) {
         e.preventDefault();
 
@@ -72,7 +92,15 @@ jQuery(document).ready(function ($) {
             }
         )
             .fail((jqXHR) => {
-                createOrderButton.replaceWith('<button class="button-primary" style="border-color: red; background-color: #ff6a6a;">Wystąpiły błędy</button><div>Przejdź do edycji zamówienia, aby nadać paczkę</div>');
+                let errorMessage = "Wystąpił błąd.";
+                if (jqXHR.responseJSON && jqXHR.responseJSON.message) {
+                    errorMessage = jqXHR.responseJSON.message;
+                }
+
+                createOrderButton.replaceWith(
+                    '<div  style="border-color: red; padding:10px; color:white; background-color: #ff6a6a;">Wystąpił błąd. Przejdź do edycji zamówienia, aby nadać paczkę</div>' +
+                    '<div>' + errorMessage + '</div>'
+                );
             });
     })
 
@@ -258,4 +286,36 @@ jQuery(document).ready(function ($) {
 
         return JSON.stringify(object);
     }
+
+
+        if ($('.column-blpaczka-column .template_select').length) {
+            $('.column-blpaczka-column .template_select').selectize({
+                placeholder: 'Wybierz szablon',
+                onChange: function (value) {
+                    if (!value || typeof blpaczkaTemplates === 'undefined') {
+                        console.warn('Nie wybrano szablonu lub brak danych szablonów.');
+                        return;
+                    }
+
+                    const template = blpaczkaTemplates[value];
+                    if (template) {
+                        const form = $(this.$input).parents('form');
+                        form.find('#type').val(template['Typ paczki'] || 'package').trigger('change');
+                        form.find('#weight').val(template['Waga paczki (kg)'] || '');
+                        form.find('#side_x').val(template['Długość paczki (cm)'] || '');
+                        form.find('#side_y').val(template['Szerokość paczki (cm)'] || '');
+                        form.find('#side_z').val(template['Wysokość paczki (cm)'] || '');
+                        form.find('#sortable').prop('checked', template['Paczka sortowalna (paczka o&nbsp;kształcie prostopadłościanu)'] || false);
+                        form.find('#no_pickup').prop('checked', template['Nie zamawiaj podjazdu'] || false);
+
+                        console.log('Dane formularza zaktualizowane na podstawie szablonu:', template);
+                    } else {
+                        console.warn('Nie znaleziono szablonu o wartości:', value);
+                    }
+                }
+            });
+        }
+
+
+
 });
