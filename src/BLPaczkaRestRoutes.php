@@ -1,7 +1,7 @@
 <?php
 /**
  * @package BLPaczka
- * @version 1.1.0
+ * @version 1.1.1
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
@@ -170,12 +170,16 @@ function BLPACZKA_check_instance_pudo_map($instanceId)
     $courierName = $shipping_settings['blpaczka_settings_courier'] ?? '';
     $isPudo = in_array($courierName, BLPACZKA_PUDO_COURIERS);
 
+    $show_pudo = in_array($courierName, BLPACZKA_PUDO_REQUIRED) ?
+        true : $shipping_settings['blpaczka_require_pickup_point']  === 'yes';
+
     if ($isPudo) {
         return [
             'courier' => str_replace(
                 ['paczkomaty', 'paczkomaty_eco'],
                 ['inpost', 'inpost'],
                 $courierName),
+            'show_pudo'=> $show_pudo
         ];
     } else {
         return false;

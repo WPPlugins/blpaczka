@@ -89,14 +89,17 @@ $(document).ready(function () {
                         });
 
                         var courierCode = getCourierCode(response['courier']);
+                        var shipmentRequired = response['show_pudo'];
 
                         var BLPACZKA_map_address = blpaczkaMapUrl + '/pudo-map?api_type=' + courierCode + '&postalCode=' + postalCode;
 
                         window.addEventListener('message', function (event) {
-                            if (getDomain(event.origin) !== getDomain(blpaczkaApiUrl)) return;
+                            if (getDomain(event.origin) !== getDomain(blpaczkaApiUrl)) return;                            
 
                             if (event.data.type === 'SELECT_CHANGE') {
+                                
                                 let point = event.data.value;
+                                
                                 if (point) {
                                     if ($('#custom_shipping_option_input').length) {
                                         $('#custom_shipping_option_input').val(point.name);
@@ -124,12 +127,18 @@ $(document).ready(function () {
                                     BLPACZKA_modalBtn.text('Zmień punkt');
                                     $(BLPACZKA_newInputContainer).append(BLPACZKA_chosenPointInfo);
                                     $(BLPACZKA_newInputContainer).append(newInput);
+
+                                    $('.wc-block-components-notice-banner').hide()
                                 }
                             }
                         });
-
-                        $(BLPACZKA_newInputContainer).append(BLPACZKA_modalBtn);
-                        $(checkedOption).append(BLPACZKA_newInputContainer);
+                        
+                        if (blpaczkaData.BLPACZKA_PUDO_REQUIRED.includes(courierCode)
+                            || shipmentRequired
+                        ) {
+                            $(BLPACZKA_newInputContainer).append(BLPACZKA_modalBtn);
+                            $(checkedOption).append(BLPACZKA_newInputContainer);
+                        }
 
                         $('.blpaczka-point-modal-btn').on('click', function (e) {
                             e.preventDefault();

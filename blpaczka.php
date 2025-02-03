@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.1.0
+ * Version:           1.1.1
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -231,6 +231,8 @@ function BLPACZKA_enqueue_assets() {
 			'pluginDirUrl'   => plugin_dir_url( __FILE__ ),
 			'nonce'          => wp_create_nonce( 'wp_rest' ),
 			'flatRateValues' => BLPACZKA_get_all_flat_rate_instance_values(),
+			'BLPACZKA_PUDO_COURIERS' => BLPACZKA_PUDO_COURIERS,
+			'BLPACZKA_PUDO_REQUIRED' => BLPACZKA_PUDO_REQUIRED,
 		] );
 	}
 
@@ -267,10 +269,14 @@ function BLPACZKA_add_pudo_map_to_shipping_option( $shipping_method, $recurring_
 	$newShippingMethod = WC()->session->get( 'chosen_shipping_methods' )[0];
 	if ( is_checkout() && $shipping_method->id === $newShippingMethod ) {
 		$instanceId  = explode( ':', $shipping_method->id )[1];
+
+		
+
 		$postalCode  = sanitize_text_field( str_replace( '-', '', WC()->customer->get_shipping_postcode() ) );
 		$pudoCourier = BLPACZKA_check_instance_pudo_map( $instanceId );
+		$pudoRequire = isset($pudoCourier['show_pudo']) ? $pudoCourier['show_pudo'] : false;
 
-		if ( $pudoCourier !== false ) {
+		if ( $pudoRequire ) {
 			if ( ! $postalCode || strlen( $postalCode ) > 4 ) {
 				echo '<div id="blpaczka-map">
                         <button type="button" class="blpaczka-point-modal-btn">Wybierz punkt</button>

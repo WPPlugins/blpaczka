@@ -2,7 +2,7 @@
 
 /**
  * @package BLPaczka
- * @version 1.1.0
+ * @version 1.1.1
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
@@ -301,7 +301,8 @@ function BLPACZKA_get_custom_settings() {
 	return $settings;
 }
 
-function BLPACZKA_action_woocommerce_settings_blpaczka_settings() {
+function BLPACZKA_action_woocommerce_settings_blpaczka_settings()
+{
 	$settings = BLPACZKA_get_custom_settings();
 
 	WC_Admin_Settings::output_fields( $settings );
@@ -358,9 +359,9 @@ function BLPACZKA_your_custom_html_output() {
 	$blpaczkaApiURLEscaped = esc_url( BLPACZKA_API_URL );
 	echo '<div style="padding: 12px;background-color: #f7f7f7;border: 1px solid #ccc;margin-top: 12px;">
             <p><strong>Jak uzyskać Login i Klucz API? 🔒🔑</strong></p>
-            <p>→ <a target="_blank" href="' . esc_html( $blpaczkaApiURLEscaped ) . '/rejestracja">Załóż konto</a> albo <a href="' . esc_html( $blpaczkaApiURLEscaped ) . '/login">Zaloguj się</a> na stronie BLPaczki</p>
-            <p>→ <a target="_blank" href="' . esc_html( $blpaczkaApiURLEscaped ) . '/edytuj-dane">Wygeneruj</a> i skopiuj klucz API</p>
-            <p>→ Przejdź do zakładki <a href="' . esc_html( get_admin_url( null, 'admin.php?page=wc-settings&amp;tab=blpaczka_settings&amp;section=auth' ) ) . '">Autoryzacja</a> na górze strony i wpisz swoje dane</p>
+            <p>→ <a target="_blank" href="' . esc_html($blpaczkaApiURLEscaped) . '/rejestracja">Załóż konto</a> albo <a href="' . esc_html($blpaczkaApiURLEscaped) . '/login">Zaloguj się</a> na stronie BLPaczki</p>
+            <p>→ <a target="_blank" href="' . esc_html($blpaczkaApiURLEscaped) . '/edytuj-dane">Wygeneruj</a> i skopiuj klucz API</p>
+            <p>→ Przejdź do zakładki <a href="' . esc_html(get_admin_url(null, 'admin.php?page=wc-settings&amp;tab=blpaczka_settings&amp;section=auth')) . '">Autoryzacja</a> na górze strony i wpisz swoje dane</p>
           </div>';
 }
 
@@ -414,6 +415,7 @@ function BLPACZKA_enqueue_admin_scripts( $hook_suffix ) {
 			'nonce'               => wp_create_nonce( 'wp_rest' ),
 		] );
 
+		echo '<style>.checkbox-readonly{pointer-events: none;} </style>';
 	}
 
     wp_enqueue_script('selectize-js', 'https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js', array('jquery'), null, true);
