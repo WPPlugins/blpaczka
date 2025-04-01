@@ -37,7 +37,7 @@
             (0, BLPACZKA_el.createElement)("input", {
                 type: "hidden",
                 name: "blpaczka_pickup_nonce",
-                value: blpaczkaData.nonce
+                value: blpaczkaPublic.nonce
             })
         );
     }

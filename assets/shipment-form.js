@@ -1,9 +1,10 @@
 const $ = jQuery
 
 $(document).ready(function () {
-    const blpaczkaApiUrl = blpaczkaData['apiUrl'];
-    const blpaczkaMapUrl = blpaczkaData['apiUrl'];
-    const nonce = blpaczkaData['nonce'];
+    const blpaczkaApiUrl = blpaczkaPublic['apiUrl'];
+    const blpaczkaMapUrl = blpaczkaPublic['apiUrl'];
+    const nonce = blpaczkaPublic['nonce'];
+    
     const paczkomatyCodes = [
         'paczkomaty',
         'paczkomaty_allegro_smart',
@@ -58,9 +59,11 @@ $(document).ready(function () {
     function BLPACZKA_addPudoMapToChecked(element) {
         $('.custom_shipping_option_input_container')?.remove();
         var checkedOption = $(element).find('.wc-block-components-radio-control__option-checked');
-
+        
+        
         var checkedOptionId = $(checkedOption).find('input').attr('id');
         var instanceId = checkedOptionId.substring(checkedOptionId.lastIndexOf(':') + 1);
+        var instanceName = checkedOptionId.substring(checkedOptionId.lastIndexOf('-') + 1, checkedOptionId.lastIndexOf(':'));
         var postalCode = $('#shipping-postcode')?.val()?.replace('-', '');
         if (postalCode === undefined || postalCode === '' || postalCode.length < 5) {
             var BLPACZKA_newInputContainer = $('<div>', {
@@ -73,9 +76,14 @@ $(document).ready(function () {
             $(BLPACZKA_newInputContainer).append(message);
             $(checkedOption).append(BLPACZKA_newInputContainer);
         } else {
+            $.ajaxSetup({
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader('X-WP-Nonce', window.wpApiSettings.nonce);
+                }
+            });
             $.get(
                 window.wpApiSettings.root + 'blpaczka/check-instance-pudo-map',
-                {instanceId: instanceId},
+                {instanceId: instanceId, instanceName: instanceName},
                 function (response) {
                     BLPACZKA_setPudoPoint('', document.getElementById('blpaczka-point'))
                     if (response !== false) {
@@ -133,7 +141,7 @@ $(document).ready(function () {
                             }
                         });
                         
-                        if (blpaczkaData.BLPACZKA_PUDO_REQUIRED.includes(courierCode)
+                        if (blpaczkaPublic.BLPACZKA_PUDO_REQUIRED.includes(courierCode)
                             || shipmentRequired
                         ) {
                             $(BLPACZKA_newInputContainer).append(BLPACZKA_modalBtn);

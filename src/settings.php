@@ -2,7 +2,7 @@
 
 /**
  * @package BLPaczka
- * @version 1.1.1
+ * @version 1.2.0
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
@@ -61,6 +61,13 @@ function BLPACZKA_get_custom_settings() {
 				'type'  => 'text',
 				'desc'  => 'Wpisz klucz API z zakładki edycja konta',
 				'id'    => 'blpaczka_auth_key',
+				'css'   => 'min-width:300px;',
+			],
+			[
+				'title' => 'Tryb Sandbox',
+				'type'  => 'checkbox',
+				'desc'  => 'Tryb testowy kierujący na stronę: sandbox.blpaczka.com',
+				'id'    => 'blpaczka_sandbox_mode',
 				'css'   => 'min-width:300px;',
 			],
 			// Section end

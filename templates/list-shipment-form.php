@@ -19,6 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 $is_cod_payment = $orderData['payment_method'] === 'cod';
 $cod_amount = $is_cod_payment ? $orderSum : 0;
 $insuranceValue = BLPACZKA_calculate_insurance($orderSum, $is_cod_payment);
+
+
 ?>
 
 <form>

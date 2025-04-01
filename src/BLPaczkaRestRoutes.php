@@ -1,7 +1,7 @@
 <?php
 /**
  * @package BLPaczka
- * @version 1.1.1
+ * @version 1.2.0
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
@@ -158,20 +158,24 @@ function BLPACZKA_get_valuation(WP_REST_Request $request)
 function BLPACZKA_check_instance_pudo_map_rest_route(WP_REST_Request $request)
 {
     $instanceId = $request->get_param('instanceId');
-
-    return new WP_REST_Response(BLPACZKA_check_instance_pudo_map($instanceId), '200');
+    $instanceName = $request->get_param('instanceName');
+    return new WP_REST_Response(BLPACZKA_check_instance_pudo_map($instanceId, $instanceName), '200');
 }
 
 
-function BLPACZKA_check_instance_pudo_map($instanceId)
+function BLPACZKA_check_instance_pudo_map($instanceId, $instanceName=NULL)
 {
-    $option_key = "woocommerce_flat_rate_{$instanceId}_settings";
-    $shipping_settings = get_option($option_key);
+   
+    $option_key = BLPACZKA_get_options_by_instance($instanceName, $instanceId);
+    $shipping_settings = get_option($option_key) ?: [];
+    
     $courierName = $shipping_settings['blpaczka_settings_courier'] ?? '';
     $isPudo = in_array($courierName, BLPACZKA_PUDO_COURIERS);
 
+
     $show_pudo = in_array($courierName, BLPACZKA_PUDO_REQUIRED) ?
-        true : $shipping_settings['blpaczka_require_pickup_point']  === 'yes';
+    true : 
+    (isset($shipping_settings['blpaczka_require_pickup_point']) && $shipping_settings['blpaczka_require_pickup_point']  === 'yes');
 
     if ($isPudo) {
         return [

@@ -28,12 +28,12 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
 <div id="blpaczka-meta-box">
     <input type="hidden" id="instance_id" name="instance_id" value="<?php echo esc_attr($shippingInstanceId); ?>" required>
     <form id="blpaczka-shipment-form" method="post">
+        <?php
+        if ( empty( get_option( 'blpaczka_auth_key' ) ) || empty( get_option( 'blpaczka_auth_login' ) ) ) {
+            echo '<p style="color: #a00; font-weight: bold">Musisz ustawić autoryzację w ustawieniach wtyczki BLPaczka</p>';
+        }
+        ?>
         <div class="container" style="margin-left: 0; margin-right: 0;">
-			<?php
-			if ( empty( get_option( 'blpaczka_auth_key' ) ) || empty( get_option( 'blpaczka_auth_login' ) ) ) {
-				echo '<p style="color: #4285F4;">Musisz ustawić autoryzację w ustawieniach wtyczki BLPaczka</p>';
-			}
-			?>
             <input type="hidden" id="auth_login" name="auth.login"
                    value="<?php echo esc_attr(get_option( 'blpaczka_auth_login' )); ?>" required>
             <input type="hidden" id="auth_api_key" name="auth.api_key"
@@ -92,81 +92,81 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Kod
                                 kuriera:</label>
                             <div class="col-sm-8 ">
-								<?php if ( ! empty( $shipping_settings['blpaczka_settings_courier'] && $shipping_settings['blpaczka_settings_courier'] !== 'dowolny' ) ): ?>
+                                <?php if ( ! empty( $shipping_settings['blpaczka_settings_courier'] && $shipping_settings['blpaczka_settings_courier'] !== 'dowolny' ) ): ?>
                                     <input type="text" class="form-control" id="courier_code"
                                            name="CourierSearch.courier_code"
                                            value="<?php echo esc_attr($shipping_settings['blpaczka_settings_courier']); ?>"
                                            readonly>
-								<?php else: ?>
+                                <?php else: ?>
                                     <select id="courier_code" class="form-control my-2"
                                             name="CourierSearch.courier_code">
                                         <option value="">Dowolny</option>
                                         <option value="poczta"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'poczta' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'poczta' ) ? 'selected' : ''); ?>
                                         >Poczta
                                         </option>
                                         <option value="dpd"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'dpd' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'dpd' ) ? 'selected' : ''); ?>
                                         >DPD
                                         </option>
                                         <option value="ups"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'ups' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'ups' ) ? 'selected' : ''); ?>
                                         >UPS
                                         </option>
                                         <option value="dhl"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'dhl' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'dhl' ) ? 'selected' : ''); ?>
                                         >DHL
                                         </option>
                                         <option value="blp_cross_border"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'blp_cross_border' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'blp_cross_border' ) ? 'selected' : ''); ?>
                                         >BLP Cross-Border
                                         </option>
                                         <option value="blp_cross_border_eco"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'blp_cross_border_eco' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'blp_cross_border_eco' ) ? 'selected' : ''); ?>
                                         >BLP Cross-Border Eco
                                         </option>
                                         <option value="fedex"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'fedex' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'fedex' ) ? 'selected' : ''); ?>
                                         >FedEx
                                         </option>
                                         <option value="gls"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'gls' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'gls' ) ? 'selected' : ''); ?>
                                         >GLS
                                         </option>
                                         <option value="hellman"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'hellman' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'hellman' ) ? 'selected' : ''); ?>
                                         >Hellman
                                         </option>
                                         <option value="inpost"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'inpost' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'inpost' ) ? 'selected' : ''); ?>
                                         >InPost
                                         </option>
                                         <option value="orlen"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'orlen' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'orlen' ) ? 'selected' : ''); ?>
                                         >Orlen
                                         </option>
                                         <option value="paczkomaty"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'paczkomaty' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'paczkomaty' ) ? 'selected' : ''); ?>
                                         >InPost Paczkomat
                                         </option>
                                         <option value="paczkomaty_eco"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'paczkomaty_eco' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'paczkomaty_eco' ) ? 'selected' : ''); ?>
                                         >InPost Paczkomat Eco
                                         </option>
                                         <option value="paczkomaty_to_door"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'paczkomaty_to_door' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'paczkomaty_to_door' ) ? 'selected' : ''); ?>
                                         >InPost Paczkomat do drzwi
                                         </option>
                                         <option value="poczta_ecommerce_envelope"
-											<?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'poczta_ecommerce_envelope' ) ? 'selected' : ''); ?>
+                                            <?php echo esc_html(( get_option( 'blpaczka_package_courier' ) === 'poczta_ecommerce_envelope' ) ? 'selected' : ''); ?>
                                         >Poczta eCommerce Koperta
                                         </option>
                                     </select>
-								<?php endif; ?>
+                                <?php endif; ?>
                             </div>
                         </div>
 
-						<?php if ( $orderData['shipping']['country'] !== 'PL' ): ?>
+                        <?php if ( $orderData['shipping']['country'] !== 'PL' ): ?>
                             <div class="form-group row py-1">
                                 <label for="type"
                                        class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Kod
@@ -176,10 +176,10 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                            value="<?php echo esc_attr($orderData['shipping']['country']); ?>" required readonly>
                                 </div>
                             </div>
-						<?php else: ?>
+                        <?php else: ?>
                             <input type="text" id="CourierSearch.country_code" name="CourierSearch.country_code"
                                    value="<?php echo esc_attr($orderData['shipping']['country']); ?>" required hidden="hidden">
-						<?php endif; ?>
+                        <?php endif; ?>
 
                         <div class="form-group row py-1">
                             <label for="type"
@@ -228,7 +228,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label for="side_x"
+                            <label for="side_z"
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Wysokość
                                 (cm):</label>
                             <div class="col-sm-8">
@@ -285,7 +285,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Bez
+                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="no_pickup">Bez
                                 podjazdu kuriera:</label>
                             <div class="col-sm-8">
                                 <div class="form-check">
@@ -298,7 +298,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
                         <div id="blpaczka_pickup_data">
                             <div class="form-group row py-1">
-                                <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Dzień
+                                <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="pickup_date">Dzień
                                     przyjazdu kuriera:</label>
                                 <div class="col-sm-8">
                                     <div class="form-check">
@@ -310,7 +310,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                 </div>
                             </div>
                             <div class="form-group row py-1">
-                                <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Godzina
+                                <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="pickup_ready_time">Godzina
                                     OD której kurier może przyjechać:</label>
                                 <div class="col-sm-8">
                                     <div class="form-check">
@@ -322,7 +322,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                 </div>
                             </div>
                             <div class="form-group row py-1">
-                                <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Godzina
+                                <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="pickup_close_time">Godzina
                                     DO której kurier może przyjechać:</label>
                                 <div class="col-sm-8">
                                     <div class="form-check">
@@ -364,7 +364,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
 
                         <div class="form-group row py-1">
                             <label for="sender_email"
-                                   class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Adres
+                                   class="col-sm-4 col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Adres
                                 email:</label>
                             <div class="col-sm-8">
                                 <input type="email" class="form-control" id="sender_email" name="Cart.0.Order.email"
@@ -451,32 +451,41 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                     <div class="col col-6">
                         <h1 class="py-1">Informacje o odbiorcy:</h1>
                         <div class="form-group row py-1">
-                            <label for="sender_name"
+                            <label for="taker_name"
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Nazwa
                                 odbiorcy:</label>
                             <div class="col-sm-8">
-                                <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.taker_name"
+                                <input type="text" class="form-control" id="taker_name" name="Cart.0.Order.taker_name"
                                        value="<?php echo esc_attr($orderData['shipping']['first_name'] . ' ' . $orderData['shipping']['last_name']); ?>"
                                        required>
                             </div>
                         </div>
 
                         <div class="form-group row py-1">
-                            <label for="sender_name"
+                            <label for="taker_company"
+                                   class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Nazwa firmy:</label>
+                            <div class="col-sm-8">
+                                <input type="text" class="form-control" id="taker_company" name="Cart.0.Order.taker_vat_company"
+                                       value="<?php echo esc_attr($orderData['shipping']['company']) ?: '&nbsp;' ?>">
+                            </div>
+                        </div>
+
+                        <div class="form-group row py-1">
+                            <label for="taker_phone"
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Nr.
                             telefonu:</label>
                             <div class="col-sm-8">
-                                <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.taker_phone"
+                                <input type="text" class="form-control" id="taker_phone" name="Cart.0.Order.taker_phone"
                                        value="<?php echo esc_attr(str_replace(' ', '', $orderData['billing']['phone'])); ?>" required>
                             </div>
                         </div>
 
                         <div class="form-group row py-1">
-                            <label for="sender_name"
-                                   class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Adres
-                            email:</label>
+                            <label for="taker_email"
+                                   class="col-sm-4 col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Adres
+                                email:</label>
                             <div class="col-sm-8">
-                                <input type="text" class="form-control" id="sender_name" name="Cart.0.Order.taker_email"
+                                <input type="text" class="form-control" id="taker_email" name="Cart.0.Order.taker_email"
                                        value="<?php echo esc_attr($orderData['billing']['email']); ?>">
                             </div>
                         </div>
@@ -501,7 +510,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label class="col-sm-4 col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Ulica:</label>
+                            <label class="col-sm-4 col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="receiver_street">Ulica:</label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="receiver_street"
                                        name="Cart.0.Order.taker_street"
@@ -511,8 +520,8 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Numer
-                            domu:</label>
+                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="receiver_house_no">Numer
+                                domu:</label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="receiver_house_no"
                                        name="Cart.0.Order.taker_house_no"
@@ -522,8 +531,8 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Numer
-                            lokalu:</label>
+                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="receiver_apartment_no">Numer
+                                lokalu:</label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="receiver_apartment_no"
                                        name="Cart.0.Order.taker_locum_no"
@@ -532,8 +541,8 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Kod
-                            pocztowy:</label>
+                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="receiver_postal">Kod
+                                pocztowy:</label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="receiver_postal"
                                        name="Cart.0.Order.taker_postal"
@@ -542,7 +551,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                         </div>
 
                         <div class="form-group row py-1">
-                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm"">Miasto:</label>
+                            <label class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm" for="receiver_city">Miasto:</label>
                             <div class="col-sm-8">
                                 <input type="text" class="form-control" id="receiver_city"
                                        name="Cart.0.Order.taker_city"
@@ -553,7 +562,7 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                 </div>
                 <div class="blpaczka-row">
                     <div class="col col-6">
-                        <h1 class="py-1">Płatność:</h1>
+                        <h1 class="py-1">Płatność w Blpaczka:</h1>
                         <div class="form-group row py-1">
                             <label for="payment"
                                    class="col col-form-label blpaczka-input-label col-form-label blpaczka-input-label-sm">Sposób
@@ -580,11 +589,11 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
         <div id="blpaczka-validation-errors"></div>
         <div class="card py-1" style="max-width: 100%">
             <div id="blpaczka-shipment-buttons">
-                        <button id="create-order" type="submit" class="btn btn-outline-success text-black">Złóż zamówienie 🚚
-                        </button>
-                        <button id="get-valuation" type="submit" class="btn btn-outline-info text-black">Wyceń 💸
-                        </button>
-                        <div id="loading-section" class="d-flex flex-row-reverse align-items-center"></div>
+                <button id="create-order" type="submit" class="btn btn-outline-success text-black">Złóż zamówienie 🚚
+                </button>
+                <button id="get-valuation" type="submit" class="btn btn-outline-info text-black">Wyceń 💸
+                </button>
+                <div id="loading-section" class="d-flex flex-row-reverse align-items-center"></div>
             </div>
         </div>
     </form>

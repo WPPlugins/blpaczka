@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.1.1
+ * Version:           1.2.0
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -22,6 +22,8 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
+
+define( 'BLPACZKA_SANDBOX', get_option( 'blpaczka_sandbox_mode' ) ?? false );
 
 if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
 	define( 'BLPACZKA_API_URL', 'https://sandbox.blpaczka.com' );
@@ -43,6 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/src/settings.php';
 require_once __DIR__ . '/src/BLPaczkaRestRoutes.php';
+require_once __DIR__ . '/src/BLPaczkaFSHooks.php';
 
 if (is_admin())
 require_once __DIR__ . '/src/BLPaczkaTemplates.php';
@@ -182,9 +185,10 @@ function BLPACZKA_custom_checkout_field( $checkout ) {
 function BLPACZKA_validate_pickup_point( $posted ) {
 	$chosen_methods    = WC()->session->get( 'chosen_shipping_methods' );
 	$chosen_shipping   = $chosen_methods[0];
-	$instance_id       = str_replace( 'flat_rate:', '', $chosen_shipping );
-	$shipping_settings = get_option( 'woocommerce_flat_rate_' . $instance_id . '_settings' );
-
+	$instance_name = $chosen_shipping;
+	$instance_id  = explode( ':', $instance_name)[1];
+	
+	$shipping_settings = get_option(BLPACZKA_get_options_by_instance($instance_name, $instance_id));
 	if ( ! empty( $shipping_settings['blpaczka_require_pickup_point'] ) && $shipping_settings['blpaczka_require_pickup_point'] === 'yes' ) {
 		if ( ! isset( $_POST['blpaczka_pickup_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['blpaczka_pickup_nonce'] ), 'blpaczka_pickup_action' ) ) {
 			wc_add_notice( __( 'Error', 'blpaczka' ), 'error' );
@@ -225,7 +229,7 @@ function BLPACZKA_enqueue_assets() {
 			'wp-api',
 		], '1.0', true );
 		wp_enqueue_script( 'shipment-form' );
-		wp_localize_script( 'shipment-form', 'blpaczkaData', [
+		wp_localize_script( 'shipment-form', 'blpaczkaPublic', [
 			'apiUrl'         => BLPACZKA_API_URL,
 			'mapUrl'         => BLPACZKA_MAP_URL,
 			'pluginDirUrl'   => plugin_dir_url( __FILE__ ),
@@ -270,10 +274,11 @@ function BLPACZKA_add_pudo_map_to_shipping_option( $shipping_method, $recurring_
 	if ( is_checkout() && $shipping_method->id === $newShippingMethod ) {
 		$instanceId  = explode( ':', $shipping_method->id )[1];
 
-		
 
 		$postalCode  = sanitize_text_field( str_replace( '-', '', WC()->customer->get_shipping_postcode() ) );
-		$pudoCourier = BLPACZKA_check_instance_pudo_map( $instanceId );
+		$pudoCourier = BLPACZKA_check_instance_pudo_map( $instanceId, $shipping_method->id );
+
+
 		$pudoRequire = isset($pudoCourier['show_pudo']) ? $pudoCourier['show_pudo'] : false;
 
 		if ( $pudoRequire ) {
@@ -380,7 +385,8 @@ function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
 
 		if ( ! empty( $shippingMethods ) ) {
 			$shippingInstanceId = reset( $shippingMethods )->get_instance_id();
-			$option_key         = "woocommerce_flat_rate_{$shippingInstanceId}_settings";
+			$instanceName = reset( $shippingMethods )->get_method_id();
+			$option_key = BLPACZKA_get_options_by_instance($instanceName, $shippingInstanceId);
 
 			$shipping_settings = get_option( $option_key );
 			if ( BLPACZKA_is_HPOS() ) {
@@ -460,6 +466,8 @@ function BLPACZKA_add_wc_order_list_custom_column( $columns ) {
 add_action( 'manage_woocommerce_page_wc-orders_custom_column', 'BLPACZKA_display_wc_order_list_custom_column_content', 10, 2 );
 add_action( 'manage_shop_order_posts_custom_column', 'BLPACZKA_display_wc_order_list_custom_column_content', 10, 2 );
 function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order ) {
+
+	
 	$orderId = BLPACZKA_get_order_id( $order );
 	switch ( $column ) {
 		case 'blpaczka-column' :
@@ -470,6 +478,7 @@ function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order )
 			} else {
 				$blpaczkaOrderId     = get_post_meta( $orderId, 'BLPACZKA_blpaczka_order_id', true );
 				$blpaczkaWaybillLink = get_post_meta( $orderId, 'BLPACZKA_blpaczka_waybill_link', true );
+				$order = wc_get_order($orderId);
 			}
 			$wooWaybillLink = get_rest_url( null, 'blpaczka/download-waybill/' . $blpaczkaOrderId );
 			if ( ! empty( $blpaczkaWaybillLink ) ) {
@@ -482,7 +491,13 @@ function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order )
 					break;
 				}
 
-				$option_key        = "woocommerce_flat_rate_{$shippingInstanceId}_settings";
+
+				$shippingMethods = $order->get_shipping_methods();
+				
+				$shippingInstanceId = reset( $shippingMethods )->get_instance_id();
+				$instanceName = reset( $shippingMethods )->get_method_id();
+
+				$option_key = BLPACZKA_get_options_by_instance($instanceName, $shippingInstanceId);
 				$shipping_settings = get_option( $option_key );
 
 				$orderData = BLPACZKA_get_order_data( $order );
@@ -665,3 +680,10 @@ function BLPACZKA_calculate_insurance($orderSum, $isCod) {
     return $autoCodInsurance ? $orderSum : $fixedCodInsurance;
 }
 
+function BLPACZKA_get_options_by_instance($instanceName, $shippingInstanceId) {
+	if (strpos($instanceName, 'flexible_shipping') !== false) {
+		return "woocommerce_flexible_shipping_single_{$shippingInstanceId}_settings";
+	} else {
+		return "woocommerce_flat_rate_{$shippingInstanceId}_settings";
+	}
+}
