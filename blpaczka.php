@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.2.0
+ * Version:           1.2.1
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka

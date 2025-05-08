@@ -194,7 +194,7 @@ $(document).ready(function () {
             e.preventDefault();
             if ($('#blpaczka-point-checkout-modal').length === 0) {
                 document.getElementById('blpaczka-point').value = '';
-                var postalCodeSelector = $('#ship-to-different-address-checkbox').is(':checked') ? $('#shipping_postcode') : $('#billing_postcode');
+                var postalCodeSelector = $('#ship-to-different-address-checkbox').is(':checked') && $('#shipping_postcode').length > 0 ? $('#shipping_postcode') : $('#billing_postcode');
                 var postalCode = postalCodeSelector.val().replace('-', '');
                 var courierCode = getCourierCode($('.blpaczka-selected-courier-code').val());
 

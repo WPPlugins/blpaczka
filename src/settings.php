@@ -2,7 +2,7 @@
 
 /**
  * @package BLPaczka
- * @version 1.2.0
+ * @version 1.2.1
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
