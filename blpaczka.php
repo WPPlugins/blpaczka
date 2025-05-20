@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.2.1
+ * Version:           1.2.2
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -23,7 +23,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-define( 'BLPACZKA_SANDBOX', get_option( 'blpaczka_sandbox_mode' ) ?? false );
+define( 'BLPACZKA_SANDBOX', !empty( get_option( 'blpaczka_sandbox_mode' )) && get_option( 'blpaczka_sandbox_mode' ) === 'yes' ? true : false );
 
 if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
 	define( 'BLPACZKA_API_URL', 'https://sandbox.blpaczka.com' );
@@ -187,7 +187,7 @@ function BLPACZKA_validate_pickup_point( $posted ) {
 	$chosen_shipping   = $chosen_methods[0];
 	$instance_name = $chosen_shipping;
 	$instance_id  = explode( ':', $instance_name)[1];
-	
+
 	$shipping_settings = get_option(BLPACZKA_get_options_by_instance($instance_name, $instance_id));
 	if ( ! empty( $shipping_settings['blpaczka_require_pickup_point'] ) && $shipping_settings['blpaczka_require_pickup_point'] === 'yes' ) {
 		if ( ! isset( $_POST['blpaczka_pickup_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['blpaczka_pickup_nonce'] ), 'blpaczka_pickup_action' ) ) {
@@ -467,7 +467,7 @@ add_action( 'manage_woocommerce_page_wc-orders_custom_column', 'BLPACZKA_display
 add_action( 'manage_shop_order_posts_custom_column', 'BLPACZKA_display_wc_order_list_custom_column_content', 10, 2 );
 function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order ) {
 
-	
+
 	$orderId = BLPACZKA_get_order_id( $order );
 	switch ( $column ) {
 		case 'blpaczka-column' :
@@ -493,7 +493,7 @@ function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order )
 
 
 				$shippingMethods = $order->get_shipping_methods();
-				
+
 				$shippingInstanceId = reset( $shippingMethods )->get_instance_id();
 				$instanceName = reset( $shippingMethods )->get_method_id();
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * @package BLPaczka
- * @version 1.2.1
+ * @version 1.2.2
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly

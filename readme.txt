@@ -3,7 +3,7 @@ Contributors: blpaczka
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.6.1
-Stable tag: 1.2.1.
+Stable tag: 1.2.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -90,3 +90,6 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 
 = 1.2.1 =
 * Umożliwienie działania wtyczki z wyłączonym polem "Dostawa na inny adres"
+
+= 1.2.2 =
+* Poprawki trybu sandbox
