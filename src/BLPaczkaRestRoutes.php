@@ -165,7 +165,6 @@ function BLPACZKA_check_instance_pudo_map_rest_route(WP_REST_Request $request)
 
 function BLPACZKA_check_instance_pudo_map($instanceId, $instanceName=NULL)
 {
-   
     $option_key = BLPACZKA_get_options_by_instance($instanceName, $instanceId);
     $shipping_settings = get_option($option_key) ?: [];
     

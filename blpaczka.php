@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.2.2
+ * Version:           1.2.3
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -23,13 +23,15 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+define("BLPACZKA_PLUGIN_VERSION", '1.2.3');
+
 define( 'BLPACZKA_SANDBOX', !empty( get_option( 'blpaczka_sandbox_mode' )) && get_option( 'blpaczka_sandbox_mode' ) === 'yes' ? true : false );
 
 if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
 	define( 'BLPACZKA_API_URL', 'https://sandbox.blpaczka.com' );
 	add_action( 'admin_notices', 'BLPACZKA_sandbox_notice' );
 } else {
-	define( 'BLPACZKA_API_URL', 'https://send.blpaczka.com' );
+	define( 'BLPACZKA_API_URL', 'https://api.blpaczka.com' );
 }
 
 if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
@@ -49,7 +51,6 @@ require_once __DIR__ . '/src/BLPaczkaFSHooks.php';
 
 if (is_admin())
 require_once __DIR__ . '/src/BLPaczkaTemplates.php';
-
 
 
 use BLPaczka\BLPaczkaWoocommerce\BLPaczkaWooBlocks;
@@ -103,9 +104,12 @@ function BLPACZKA_sandbox_notice() {
 }
 
 function BLPACZKA_is_HPOS() {
-	return class_exists( 'Automattic\WooCommerce\Utilities\OrderUtil' ) &&
-	       method_exists( 'Automattic\WooCommerce\Utilities\OrderUtil', 'custom_orders_table_usage_is_enabled' ) &&
-	       Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+    if ( class_exists( 'Automattic\WooCommerce\Utilities\OrderUtil' ) &&
+        method_exists( 'Automattic\WooCommerce\Utilities\OrderUtil', 'custom_orders_table_usage_is_enabled' ) ) {
+        return \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+    }
+
+    return false;
 }
 
 function BLPACZKA_is_checkout_block() {
@@ -156,6 +160,7 @@ function BLPACZKA_blpaczka_check_current_screen() {
 }
 
 function BLPACZKA_checkout() {
+
 	$screen = BLPACZKA_is_HPOS() ? 'woocommerce_page_wc-orders' : 'shop_order';
 	add_meta_box(
 		'blpaczka-shipment',
@@ -167,20 +172,20 @@ function BLPACZKA_checkout() {
 	);
 }
 
-add_action( 'woocommerce_after_order_notes', 'BLPACZKA_custom_checkout_field' );
-function BLPACZKA_custom_checkout_field( $checkout ) {
-	if ( ! BLPACZKA_is_checkout_block() ) {
+add_filter( 'woocommerce_checkout_fields', function ( array $fields ) {
+    $fields['billing']['blpaczka-point'] = array(
+        'type'        => 'text',
+        'required'    => false,
+        'priority'    => 1,
+    );
 
-		woocommerce_form_field( 'blpaczka-point', [
-			'type'              => 'text',
-			'required'          => 'true',
-			'id'                => 'blpaczka-point',
-			'custom_attributes' => [ 'hidden' => 'hidden' ],
-		],
-			$checkout->get_value( 'blpaczka-point' ) );
-		wp_nonce_field( 'blpaczka_pickup_action', 'blpaczka_pickup_nonce' );
-	}
-}
+    $fields['billing']['blpaczka_pickup_nonce'] = [
+        'type'          => 'hidden',
+        'default'       => wp_create_nonce( 'blpaczka_pickup_action' ),
+        'priority'      => 1,
+    ];
+    return $fields;
+}, PHP_INT_MAX);
 
 function BLPACZKA_validate_pickup_point( $posted ) {
 	$chosen_methods    = WC()->session->get( 'chosen_shipping_methods' );
@@ -204,13 +209,11 @@ function BLPACZKA_validate_pickup_point( $posted ) {
 
 add_action( 'woocommerce_checkout_process', 'BLPACZKA_validate_pickup_point' );
 
-
 add_action( 'woocommerce_checkout_update_order_meta', 'BLPACZKA_save_blpaczka_point_to_order_meta' );
 function BLPACZKA_save_blpaczka_point_to_order_meta( $order_id ) {
 	if ( ! isset( $_POST['blpaczka_pickup_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['blpaczka_pickup_nonce'] ), 'blpaczka_pickup_action' ) ) {
 		wp_die( 'Security check failed', 'blpaczka-security', [ 'response' => 403 ] );
 	}
-
 	if ( ! empty( $_POST['blpaczka-point'] ) ) {
 		if ( BLPACZKA_is_HPOS() ) {
 			$order = wc_get_order( $order_id );
@@ -227,7 +230,7 @@ function BLPACZKA_enqueue_assets() {
 		wp_register_script( 'shipment-form', plugin_dir_url( __FILE__ ) . 'assets/shipment-form.js', [
 			'jquery',
 			'wp-api',
-		], '1.0', true );
+		], BLPACZKA_PLUGIN_VERSION, true );
 		wp_enqueue_script( 'shipment-form' );
 		wp_localize_script( 'shipment-form', 'blpaczkaPublic', [
 			'apiUrl'         => BLPACZKA_API_URL,
@@ -240,14 +243,14 @@ function BLPACZKA_enqueue_assets() {
 		] );
 	}
 
-	wp_register_style( 'blpaczka', plugin_dir_url( __FILE__ ) . 'assets/blpaczka.css', [], wp_rand( 1, 300 ) );
+	wp_register_style( 'blpaczka', plugin_dir_url( __FILE__ ) . 'assets/blpaczka.css', [], BLPACZKA_PLUGIN_VERSION );
 	wp_enqueue_style( 'blpaczka' );
 }
 
 function BLPACZKA_admin_enqueue_assets( $hook ) {
 	$screen = get_current_screen();
 	if ( ( $hook === 'edit.php' && $screen->post_type === 'shop_order' ) || ( $hook === 'post.php' && $screen->post_type === 'shop_order' ) || ( $hook === 'woocommerce_page_wc-orders' ) ) {
-		wp_register_script( 'blpaczka-admin-parcel-send', plugin_dir_url( __FILE__ ) . 'assets/blpaczka-admin-parcel-send.js', [ 'jquery', 'wp-api' ], '1.0', true );
+		wp_register_script( 'blpaczka-admin-parcel-send', plugin_dir_url( __FILE__ ) . 'assets/blpaczka-admin-parcel-send.js', [ 'jquery', 'wp-api' ], BLPACZKA_PLUGIN_VERSION, true );
 		wp_enqueue_script( 'blpaczka-admin-parcel-send' );
 		wp_localize_script( 'blpaczka-admin-parcel-send', 'blpaczkaData', [
 			'apiUrl'       => BLPACZKA_MAP_URL,
@@ -372,6 +375,7 @@ function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
         ] );
 
         $trackingBody = json_decode( $trackingResponse['body'], true );
+
 		$trackingData = [];
 		if ( ! empty( $trackingBody['data']['Tracking'] ) ) {
 			$trackingData = $trackingBody['data']['Tracking'];
@@ -466,7 +470,6 @@ function BLPACZKA_add_wc_order_list_custom_column( $columns ) {
 add_action( 'manage_woocommerce_page_wc-orders_custom_column', 'BLPACZKA_display_wc_order_list_custom_column_content', 10, 2 );
 add_action( 'manage_shop_order_posts_custom_column', 'BLPACZKA_display_wc_order_list_custom_column_content', 10, 2 );
 function BLPACZKA_display_wc_order_list_custom_column_content( $column, $order ) {
-
 
 	$orderId = BLPACZKA_get_order_id( $order );
 	switch ( $column ) {
@@ -588,7 +591,7 @@ function BLPACZKA_validate_pdf_content($content) {
 }
 
 function BLPACZKA_downloadMergedWaybills( array $orderIds, string $format ) {
-	$url = BLPACZKA_API_URL . '/api/downloadWaybillsMerged.json';
+	$url = BLPACZKA_API_URL . '/api/downloadWaybillsMerged';
 
 	$json = wp_json_encode( [
 		'auth'      => [
@@ -687,3 +690,21 @@ function BLPACZKA_get_options_by_instance($instanceName, $shippingInstanceId) {
 		return "woocommerce_flat_rate_{$shippingInstanceId}_settings";
 	}
 }
+
+add_filter('woocommerce_package_rates', function ($rates) {
+    $cart       = WC()->cart;
+    $cart_total = $cart->cart_contents_total;
+
+    if ($cart_total >= 100) {
+        if (isset($rates['flat_rate:6'])) {
+            $rates['flat_rate:6']->set_cost(0);
+            $rates['flat_rate:6']->set_label('InPost Paczkomat (darmowa dostawa)');
+        }
+
+        if (isset($rates['flat_rate:8'])) {
+            unset($rates['flat_rate:8']); // kurier 20zł
+        }
+    }
+
+    return $rates;
+}, 10);
