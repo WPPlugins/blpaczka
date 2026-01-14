@@ -1,12 +1,15 @@
 === BLPaczka ===
-Contributors: blpaczka
+
+Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
-Tested up to: 6.8
-Stable tag: 1.2.4
+Tested up to: 6.9
+Stable tag: 1.2.5
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+English below.
 
 BLPaczka to wtyczka WooCommerce integrująca z BLPaczka, oferująca szeroki wybór przewoźników i punktów nadawczych dla łatwego zarządzania wysyłkami.
 
@@ -24,10 +27,6 @@ Korzyści z korzystania z BLPaczka:
 - Prosty proces integracji i konfiguracji.
 
 Aby skorzystać z wtyczki, załóż bezpłatne konto na [BLPaczka](https://blpaczka.com).
-
-==Integracja z usługą zewnętrzną:==
-Wtyczka integruje się z serwisem BLPaczka. Korzystając z tej wtyczki, akceptujesz [Regulamin](https://blpaczka.com/en/regulations) oraz [Politykę Prywatności](https://blpaczka.com/files/Polityka_Prywatnosci_Platformy_BL_Paczka.pdf) serwisu BLPaczka.
-
 
 == Installation ==
 
@@ -102,3 +101,86 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 = 1.2.4 =
 * Poprawka w pobieraniu darmowej dostawy
 * Poprawka w wyświetlaniu mapy
+
+= 1.2.5 =
+* Poprawka w wyświetlaniu przycisku do wyboru punktu odbioru
+* Zmiana w walidacji wyboru punktu odbioru
+
+== English ==
+
+BLPaczka is a WooCommerce plugin integrating with BLPaczka, offering a wide selection of carriers and shipping points for easy shipment management.
+
+== Description ==
+
+**BLPaczka**
+
+The BLPaczka plugin for WooCommerce allows for shipment pricing and courier ordering directly from the WooCommerce admin panel. Thanks to its intuitive interface, managing shipments has never been easier.
+
+Benefits of using BLPaczka:
+- Automatic shipment pricing and shipping label generation.
+- Wide selection of carriers and shipping points.
+- Access to order and shipment history.
+- Intuitive map of pick-up and drop-off points.
+- Simple integration and configuration process.
+
+To use the plugin, create a free account at [BLPaczka](https://blpaczka.com).
+
+== Installation ==
+
+To install the BLPaczka plugin in your WooCommerce store:
+
+1. Download the plugin from WordPress.org.
+2. In the WordPress admin panel, go to "Plugins" > "Add New", then select the downloaded ZIP file.
+3. Install and activate the plugin.
+4. Go to WooCommerce > Settings > BLPaczka to configure the plugin.
+5. Generate API keys at BLPaczka and fill in the plugin settings.
+
+If you have any questions, contact us through the [Contact Form](https://blpaczka.com/contact).
+
+== Frequently Asked Questions ==
+= Do I need a BLPaczka account to use the plugin? =
+
+Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
+
+== Screenshots ==
+
+1. Map with PUDO points.
+2. Activation of the plugin.
+3. Plugin configuration.
+4. Shipment configuration.
+5. Creating shipment and label generating.
+
+== Changelog ==
+
+= 1.0.0 =
+* First public version of the plugin.
+
+= 1.0.1 =
+* Security fixes
+
+= 1.0.2 =
+* Adding PDF instruction
+
+= 1.0.3 =
+* Map fix
+* Added support for different types of links (added wp-api)
+* Cosmetic changes
+
+= 1.1.0 =
+* Package templates
+* Map improvement for Paczkomat Eco
+* Improved order address separation
+* Minor fixes
+
+= 1.1.1 =
+* Turning off the map for selected couriers
+
+= 1.2.0 =
+* Integrated Flexible Shipping plugin
+* Minor fixes
+
+= 1.2.1 =
+* Fix the error when checkbox "Ship to another location" is not showed
+
+= 1.2.2 =
+* Sandbox mode fix

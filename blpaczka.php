@@ -191,15 +191,16 @@ add_filter( 'woocommerce_checkout_fields', function ( array $fields ) {
     return $fields;
 }, PHP_INT_MAX);
 
-function BLPACZKA_validate_pickup_point( $posted ) {
-	$chosen_methods    = WC()->session->get( 'chosen_shipping_methods' );
-	$chosen_shipping   = $chosen_methods[0];
-	$instance_name = $chosen_shipping;
-	$instance_id  = explode( ':', $instance_name)[1];
+function BLPACZKA_validate_pickup_point() {
+	$chosen_methods                     = WC()->session->get( 'chosen_shipping_methods' );
+    $chosen_shipping                    = $chosen_methods[0];
+    list($instance_name, $instance_id)  = explode(':', $chosen_shipping);
 
-	$shipping_settings = get_option(BLPACZKA_get_options_by_instance($instance_name, $instance_id));
+	$shipping_settings                  = get_option(BLPACZKA_get_options_by_instance($instance_name, $instance_id));
+
 	if ( ! empty( $shipping_settings['blpaczka_require_pickup_point'] ) && $shipping_settings['blpaczka_require_pickup_point'] === 'yes' ) {
-		if ( ! isset( $_POST['blpaczka_pickup_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['blpaczka_pickup_nonce'] ), 'blpaczka_pickup_action' ) ) {
+
+        if ( ! isset( $_POST['blpaczka_pickup_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['blpaczka_pickup_nonce'] ), 'blpaczka_pickup_action' ) ) {
 			wc_add_notice( __( 'Error', 'blpaczka' ), 'error' );
 
 			return;
@@ -207,8 +208,10 @@ function BLPACZKA_validate_pickup_point( $posted ) {
 
 		if ( empty( $_POST['blpaczka-point'] ) ) {
 			wc_add_notice( __( 'Proszę wybrać punkt odbioru.', 'blpaczka' ), 'error' );
+
 		}
 	}
+
 }
 
 add_action( 'woocommerce_checkout_process', 'BLPACZKA_validate_pickup_point' );
@@ -427,18 +430,23 @@ function BLPACZKA_save_selected_point( \WC_Order $order, \WP_REST_Request $reque
 	}
 
 	$checkoutData = json_decode( $request->get_body(), true )['extensions'];
-	if ( ! empty( $checkoutData['blpaczka']['blpaczka-point'] ) ) {
-		$selectedPoint = sanitize_text_field( $checkoutData['blpaczka']['blpaczka-point'] );
 
-		if ( BLPACZKA_is_HPOS() ) {
-			$order->add_meta_data( 'blpaczka_selected_point', $selectedPoint );
-			$order->save();
-		} else {
-			update_post_meta( $orderId, 'blpaczka_selected_point', $selectedPoint );
-		}
-	} elseif ( $requires_pickup_point ) {
-		throw new \WC_REST_Exception( 'woocommerce_rest_invalid_request', esc_html( 'Proszę wybrać punkt odbioru.' ), 400 );
-	}
+    if (null !== $checkoutData) {
+        if ( ! empty( $checkoutData['blpaczka']['blpaczka-point'] ) ) {
+            $selectedPoint = sanitize_text_field( $checkoutData['blpaczka']['blpaczka-point'] );
+
+            if ( BLPACZKA_is_HPOS() ) {
+                $order->add_meta_data( 'blpaczka_selected_point', $selectedPoint );
+                $order->save();
+            } else {
+                update_post_meta( $orderId, 'blpaczka_selected_point', $selectedPoint );
+            }
+        } elseif ( $requires_pickup_point ) {
+            throw new \WC_REST_Exception( 'woocommerce_rest_invalid_request', esc_html( 'Proszę wybrać punkt odbioru.' ), 400 );
+        }
+    }
+
+
 }
 
 add_action( 'current_screen', 'BLPACZKA_blpaczka_check_current_screen' );
