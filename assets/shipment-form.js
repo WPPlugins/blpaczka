@@ -46,10 +46,16 @@
                 type: 'button'
             });
 
-            $('#shipping-option')
-                .find('input.wc-block-components-radio-control__input:checked')
-                .closest('.wc-block-components-radio-control__option')
-                .append(BLPACZKA_newInputContainer.append(BLPACZKA_modalBtn));
+            if (!isBlockCheckout()) {
+                $('input.shipping_method:checked')
+                    .closest('li')
+                    .append(BLPACZKA_newInputContainer.append(BLPACZKA_modalBtn))
+            } else {
+                $('#shipping-option')
+                    .find('input.wc-block-components-radio-control__input:checked')
+                    .closest('.wc-block-components-radio-control__option')
+                    .append(BLPACZKA_newInputContainer.append(BLPACZKA_modalBtn));
+            }
 
             BLPACZKA_modalBtn.off('click.blpaczka')
             BLPACZKA_modalBtn.on('click.blpaczka', function (e) {
@@ -240,6 +246,83 @@
         });
 
         if (!isBlockCheckout()) {
+
+            $(document.body).on('updated_checkout', function () {
+                const chosenShippingMethodEl    = $('input.shipping_method:checked');
+                const checkedOptionId           = chosenShippingMethodEl.val();
+                const instanceId                = checkedOptionId.substring(checkedOptionId.lastIndexOf(':') + 1);
+                const instanceName              = checkedOptionId.substring(checkedOptionId.lastIndexOf('-') + 1, checkedOptionId.lastIndexOf(':'));
+                const postalCode                = $('#shipping_postcode')?.val()?.replace('-', '');
+
+                $.get(
+                    window.wpApiSettings.root + 'blpaczka/check-instance-pudo-map',
+                    {instanceId: instanceId, instanceName: instanceName}
+                )
+                    .done(function (response) {
+                            BLPACZKA_setPudoPoint('', document.getElementById('blpaczka-point'))
+                            if (response !== false) {
+                                const courierCode           = getCourierCode(response['courier']);
+                                const shipmentRequired      = response['show_pudo'];
+                                const BLPACZKA_map_address = blpaczkaMapUrl + '/pudo-map?api_type=' + courierCode + '&postalCode=' + postalCode;
+
+                                window.addEventListener('message', function (event) {
+
+                                    if (getDomain(event.origin) !== getDomain(blpaczkaApiUrl)) return;
+
+                                    if (event.data.type === 'SELECT_CHANGE') {
+
+                                        let point = event.data.value;
+
+                                        if (point) {
+                                            if ($('#custom_shipping_option_input').length) {
+                                                $('#custom_shipping_option_input').val(point.name);
+                                            } else {
+                                                const newInput = $('<input>', {
+                                                    type: 'text',
+                                                    id: 'custom_shipping_option_input',
+                                                    name: 'custom_shipping_option_input',
+                                                    hidden: 'hidden',
+                                                    value: point.name
+                                                });
+                                            }
+
+                                            if ($('.blpaczka-chosen-point-info').length) {
+                                                $('.blpaczka-chosen-point-info').remove();
+                                            }
+
+                                            const BLPACZKA_chosenPointInfo = $('<span>', {
+                                                html: event.data.value.pointData,
+                                                class: 'blpaczka-chosen-point-info'
+                                            });
+
+                                            BLPACZKA_setPudoPoint(point.name, document.getElementById('blpaczka-point'))
+                                            $('#blpaczka-point-checkout-modal').hide();
+
+                                            const BLPACZKA_modalBtn             = $('.blpaczka-point-modal-btn');
+                                            const BLPACZKA_newInputContainer    = $('.custom_shipping_option_input_container')
+
+                                            BLPACZKA_modalBtn.text('Zmień punkt');
+                                            $(BLPACZKA_newInputContainer).append(BLPACZKA_chosenPointInfo);
+                                            $(BLPACZKA_newInputContainer).append($('#custom_shipping_option_input'));
+
+                                            $('.wc-block-components-notice-banner').hide()
+                                        }
+                                    }
+                                });
+
+                                if (blpaczkaPublic.BLPACZKA_PUDO_REQUIRED.includes(courierCode)
+                                    || shipmentRequired
+                                ) {
+                                    addPudoPointButton(BLPACZKA_map_address);
+                                }
+
+
+                            }
+                        }
+                    )
+
+            });
+
             $(document).on('click', '.blpaczka-point-modal-btn', function (e) {
                 e.preventDefault();
                 if ($('#blpaczka-point-checkout-modal').length === 0) {

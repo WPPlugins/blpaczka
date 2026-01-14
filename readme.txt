@@ -3,7 +3,7 @@ Contributors: blpaczka
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.8
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -98,3 +98,7 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 * Poprawka w wyświetlaniu mapy
 * Poprawka zapisu zamówienia
 * Zmiana endpointów API
+
+= 1.2.4 =
+* Poprawka w pobieraniu darmowej dostawy
+* Poprawka w wyświetlaniu mapy

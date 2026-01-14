@@ -3,8 +3,8 @@
 Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
-Tested up to: 6.8
-Stable tag: 1.2.3
+Tested up to: 6.9
+Stable tag: 1.2.5
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -30,7 +30,7 @@ Aby skorzystać z wtyczki, załóż bezpłatne konto na [BLPaczka](https://blpac
 
 == Installation ==
 
-[Szczegółowa instrukcja PDF](https://plugins-instructions.s3.eu-central-1.amazonaws.com/BLPaczka+-+wtyczka+WooCommerce.pdf) 
+[Szczegółowa instrukcja PDF](https://plugins-instructions.s3.eu-central-1.amazonaws.com/BLPaczka+-+wtyczka+WooCommerce.pdf)
 
 Aby zainstalować wtyczkę BLPaczka w swoim sklepie WooCommerce:
 
@@ -83,7 +83,7 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 = 1.1.1 =
 * Możliwość wyłączenia mapy dla wybranych przewoźników
 
-= 1.2.0 = 
+= 1.2.0 =
 * Dodanie obsługi Flexible Shipping
 * Drobne poprawki
 
@@ -97,6 +97,14 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 * Poprawka w wyświetlaniu mapy
 * Poprawka zapisu zamówienia
 * Zmiana endpointów API
+
+= 1.2.4 =
+* Poprawka w pobieraniu darmowej dostawy
+* Poprawka w wyświetlaniu mapy
+
+= 1.2.5 =
+* Poprawka w wyświetlaniu przycisku do wyboru punktu odbioru
+* Zmiana w walidacji wyboru punktu odbioru
 
 == English ==
 
@@ -172,7 +180,7 @@ Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
 * Minor fixes
 
 = 1.2.1 =
-* Fix the error when checkbox "Ship to another location" is not showed 
+* Fix the error when checkbox "Ship to another location" is not showed
 
 = 1.2.2 =
 * Sandbox mode fix

@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.2.3
+ * Version:           1.2.5
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -23,7 +23,11 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-define("BLPACZKA_PLUGIN_VERSION", '1.2.3');
+if (true === defined('WP_DEBUG') && true === WP_DEBUG) {
+    define("BLPACZKA_PLUGIN_VERSION", '1.2.5');
+} else {
+    define("BLPACZKA_PLUGIN_VERSION", time());
+}
 
 define( 'BLPACZKA_SANDBOX', !empty( get_option( 'blpaczka_sandbox_mode' )) && get_option( 'blpaczka_sandbox_mode' ) === 'yes' ? true : false );
 
@@ -686,25 +690,11 @@ function BLPACZKA_calculate_insurance($orderSum, $isCod) {
 function BLPACZKA_get_options_by_instance($instanceName, $shippingInstanceId) {
 	if (strpos($instanceName, 'flexible_shipping') !== false) {
 		return "woocommerce_flexible_shipping_single_{$shippingInstanceId}_settings";
-	} else {
-		return "woocommerce_flat_rate_{$shippingInstanceId}_settings";
 	}
+
+    return sprintf(
+            'woocommerce_%s_%s_settings',
+            $instanceName,
+            $shippingInstanceId
+    );
 }
-
-add_filter('woocommerce_package_rates', function ($rates) {
-    $cart       = WC()->cart;
-    $cart_total = $cart->cart_contents_total;
-
-    if ($cart_total >= 100) {
-        if (isset($rates['flat_rate:6'])) {
-            $rates['flat_rate:6']->set_cost(0);
-            $rates['flat_rate:6']->set_label('InPost Paczkomat (darmowa dostawa)');
-        }
-
-        if (isset($rates['flat_rate:8'])) {
-            unset($rates['flat_rate:8']); // kurier 20zł
-        }
-    }
-
-    return $rates;
-}, 10);
