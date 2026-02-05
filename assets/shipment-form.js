@@ -3,7 +3,8 @@
     let blockCheckoutChosenShippingMethod   = {
         rate_id: null,
         method_id: null,
-        instance_id: null
+        instance_id: null,
+        postcode: null
     };
     const blpaczkaApiUrl                    = blpaczkaPublic['apiUrl'];
     const blpaczkaMapUrl                    = blpaczkaPublic['apiUrl'];
@@ -140,6 +141,12 @@
         },
 
         'initShortcodeCheckout' : () => {
+            const postcodeEl = $('#billing_postcode');
+            postcodeEl.off('change.blpaczka');
+            postcodeEl.on('change.blpaczka', function () {
+                $('body').trigger('update_checkout');
+            });
+
             $(document.body).on('updated_checkout', async function () {
                 const chosenShippingMethodEl    = $('input[name^="shipping_method"]:checked');
                 const chosenShippingMethod      = chosenShippingMethodEl.val();
@@ -149,10 +156,14 @@
                 const currentShippingMethod         = {
                     rate_id: chosenShippingMethod,
                     method_id: chosenShippingMethodArr[0],
-                    instance_id: chosenShippingMethodArr[1]
+                    instance_id: chosenShippingMethodArr[1],
+                    postcode: $('#billing_postcode').val()
                 }
 
-                if (currentShippingMethod.rate_id !== blockCheckoutChosenShippingMethod.rate_id) {
+                if (
+                    currentShippingMethod.rate_id !== blockCheckoutChosenShippingMethod.rate_id ||
+                    currentShippingMethod.postcode !== blockCheckoutChosenShippingMethod.postcode
+                ) {
                     blockCheckoutChosenShippingMethod = currentShippingMethod;
 
                     BLPaczkaShipmentForm.deletePudoContainer();

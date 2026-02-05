@@ -4,7 +4,7 @@ Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.9
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,10 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 = 1.2.5 =
 * Poprawka w wyświetlaniu przycisku do wyboru punktu odbioru
 * Zmiana w walidacji wyboru punktu odbioru
+
+= 1.2.6 =
+* Poprawka w aktualizacji mapy w checkout z shortcode
+* Poprawka w przekazywaniu do zamówienia kwoty pobrania
 
 == English ==
 

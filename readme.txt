@@ -4,7 +4,7 @@ Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.9
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -106,6 +106,10 @@ Tak, wymagane jest darmowe konto na [BLPaczka](https://blpaczka.com).
 * Poprawka w wyświetlaniu przycisku do wyboru punktu odbioru
 * Zmiana w walidacji wyboru punktu odbioru
 
+= 1.2.6 =
+* Poprawka w aktualizacji mapy w checkout z shortcode
+* Poprawka w przekazywaniu do zamówienia kwoty pobrania
+
 == English ==
 
 BLPaczka is a WooCommerce plugin integrating with BLPaczka, offering a wide selection of carriers and shipping points for easy shipment management.
@@ -183,4 +187,4 @@ Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
 * Fix the error when checkbox "Ship to another location" is not showed
 
 = 1.2.2 =
-* Sandbox mode fix
+* Sandbox mode fixss

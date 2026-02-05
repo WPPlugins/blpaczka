@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.2.5
+ * Version:           1.2.6
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -24,7 +24,7 @@
  */
 
 if (true === defined('WP_DEBUG') && true === WP_DEBUG) {
-    define("BLPACZKA_PLUGIN_VERSION", '1.2.5');
+    define("BLPACZKA_PLUGIN_VERSION", '1.2.6');
 } else {
     define("BLPACZKA_PLUGIN_VERSION", time());
 }
@@ -348,7 +348,8 @@ function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
 	$orderTotal    = floatval( $orderData['total'] ?? 0.0 );
 	$shippingTotal = floatval( $orderData['shipping_total'] ?? 0.0 );
 
-	$orderSum = $orderTotal - $shippingTotal;
+	//$orderSum = $orderTotal - $shippingTotal;
+	$orderSum = $orderTotal;
 
     $address = $orderData['shipping']['address_1'] . ' ' . $orderData['shipping']['address_2'];
     $result = parseAddress($address);

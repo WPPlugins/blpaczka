@@ -236,8 +236,15 @@ function BLPaczka_list_templates($extended)
 add_action('admin_init', 'BLPaczka_delete_template');
 function BLPaczka_delete_template()
 {
-    $template_slug = isset($_GET['delete']) ? sanitize_title($_GET['delete']) : null;
-    if (!empty($template_slug)) {
+    $template_slug  = isset($_GET['delete']) ? sanitize_title($_GET['delete']) : null;
+	$page           = !empty($_GET['page']) ? sanitize_title($_GET['page']) : null;
+	$tab            = !empty($_GET['tab']) ? $_GET['tab'] : null;
+
+    if (
+		!empty($template_slug) &&
+		!empty($page) && 'wc-settings' === $page &&
+		!empty($tab) && 'blpaczka_template' === $tab
+    ) {
         $templates = get_option('blpaczka_templates', []);
         unset($templates[$template_slug]);
         update_option('blpaczka_templates', $templates);
