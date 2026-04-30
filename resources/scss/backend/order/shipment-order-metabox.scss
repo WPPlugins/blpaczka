@@ -1,0 +1,139 @@
+:root {
+	--blpaczka-order-backend-metabox-border: 2px solid #f2f2f2;
+	--blpaczka-order-backend-metabox-border-radius: 8px;
+	--blpaczka-order-backend-metabox-border-active: 2px solid rgb(66, 133, 244);;
+}
+
+#blpaczka-order-backend-metabox-logo-header {
+	padding: 6px 3px;
+
+	img {
+		height: 26px;
+	}
+}
+.blpaczka-order-metabox {
+
+	font-family: "Open Sans", sans-serif;
+	padding-top: 12px;
+	position: relative;
+	min-height: 100px;
+
+	&__loader {
+		background: rgb(255,255,255, 0.65);
+
+		width: 100%;
+		height: 100%;
+		left: 0;
+		z-index: 2;
+		top: 0;
+		position: absolute;
+		text-align: center;
+
+		img {
+			position: sticky;
+			top: 50%;
+		}
+	}
+
+	&__form_col {
+		display: flex;
+		gap: 0.5rem;
+		position: relative;
+
+		&:not(.blpaczka-order-metabox__form_col--checkbox) {
+			flex-direction: column;
+			margin-bottom: 18px;
+		}
+
+		&.blpaczka-order-metabox__form_col--checkbox {
+			align-items: center;
+		}
+
+		label {
+			font-weight: 600;
+		}
+
+		.error-label {
+			color: red;
+			position: relative;
+			top: -18px;
+		}
+
+		input[type="text"],
+		input[type="number"],
+		input[type="time"],
+		input[type="date"],
+		input[type="email"],
+		select, textarea {
+			border: var(--blpaczka-order-backend-metabox-border);
+
+			&.is-invalid {
+				border: 1px solid red !important;
+			}
+
+			&:focus {
+				color: inherit !important;
+				box-shadow: none !important;
+				border: var(--blpaczka-order-backend-metabox-border);
+			}
+		}
+
+		&__input_group {
+			display: flex;
+			align-items: stretch;
+
+			&.is-invalid {
+				margin-bottom: 12px;
+			}
+
+			.error-label {
+				color: red;
+				position: absolute;
+				bottom: -24px;
+				top: unset;
+			}
+
+			input {
+				width: 80%;
+			}
+
+			input,
+			&__unit {
+				height: 38px;
+				padding: 0 12px;
+				line-height: 38px;
+				box-sizing: border-box;
+				display: flex;
+				align-items: center;
+			}
+
+			input {
+				border-top-right-radius: 0;
+				border-bottom-right-radius: 0;
+				border-right: none !important;
+				margin: 0;
+
+				&:focus {
+					border-right: none !important;
+				}
+			}
+
+			&__unit {
+				color: #555;
+				background: #f8f8f8;
+				border: var(--blpaczka-order-backend-metabox-border);
+				border-radius: var(--blpaczka-order-backend-metabox-border-radius);
+				border-top-left-radius: 0;
+				border-bottom-left-radius: 0;
+				white-space: nowrap;
+			}
+
+
+		}
+	}
+
+	@import "_partials/connection-error";
+	@import "_partials/shipment-form";
+	@import "_partials/ordered-summary";
+
+}

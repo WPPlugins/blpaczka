@@ -3,7 +3,12 @@
   "description": "Tanie przesyłki prosto z Twojego sklepu BL Paczka",
   "type": "wordpress-plugin",
   "require": {
-    "php": ">=7.0"
+    "php": ">=7.4",
+    "symfony/var-dumper": "^8.0",
+    "ext-json": "*",
+    "myclabs/php-enum": "^1.8",
+    "rakit/validation": "^1.4",
+    "eftec/bladeone": "^4.19"
   },
   "autoload": {
     "psr-4": {

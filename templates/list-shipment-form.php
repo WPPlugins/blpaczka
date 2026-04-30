@@ -1,5 +1,8 @@
 <?php
 
+use BLPaczka\BLPaczkaWoocommerce\Facades\CouriersFacade;
+use BLPaczka\BLPaczkaWoocommerce\Helpers\BLPaczkaShippingHelper;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
@@ -43,67 +46,11 @@ $insuranceValue = BLPACZKA_calculate_insurance($orderSum, $is_cod_payment);
 		<?php else: ?>
             <select id="courier_code" class="form-control my-2" name="CourierSearch.courier_code">
                 <option value="">Dowolny</option>
-                <option value="poczta"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'poczta' ) ? 'selected' : ''; ?>
-                >Poczta
-                </option>
-                <option value="dpd"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'dpd' ) ? 'selected' : ''; ?>
-                >DPD
-                </option>
-                <option value="ups"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'ups' ) ? 'selected' : ''; ?>
-                >UPS
-                </option>
-                <option value="dhl"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'dhl' ) ? 'selected' : ''; ?>
-                >DHL
-                </option>
-                <option value="blp_cross_border"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'blp_cross_border' ) ? 'selected' : ''; ?>
-                >BLP Cross-Border
-                </option>
-                <option value="blp_cross_border_eco"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'blp_cross_border_eco' ) ? 'selected' : ''; ?>
-                >BLP Cross-Border Eco
-                </option>
-                <option value="fedex"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'fedex' ) ? 'selected' : ''; ?>
-                >FedEx
-                </option>
-                <option value="gls"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'gls' ) ? 'selected' : ''; ?>
-                >GLS
-                </option>
-                <option value="hellman"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'hellman' ) ? 'selected' : ''; ?>
-                >Hellman
-                </option>
-                <option value="inpost"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'inpost' ) ? 'selected' : ''; ?>
-                >InPost
-                </option>
-                <option value="orlen"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'orlen' ) ? 'selected' : ''; ?>
-                >Orlen
-                </option>
-                <option value="paczkomaty"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'paczkomaty' ) ? 'selected' : ''; ?>
-                >InPost Paczkomat
-                </option>
-
-                <option value="paczkomaty_eco"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'paczkomaty_eco' ) ? 'selected' : ''; ?>
-                >InPost Paczkomat Eco
-                </option>
-                <option value="paczkomaty_to_door"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'paczkomaty_to_door' ) ? 'selected' : ''; ?>
-                >InPost Paczkomat do drzwi
-                </option>
-                <option value="poczta_ecommerce_envelope"
-					<?php echo ( get_option( 'blpaczka_package_courier' ) === 'poczta_ecommerce_envelope' ) ? 'selected' : ''; ?>
-                >Poczta eCommerce Koperta
-                </option>
+                <?php foreach (CouriersFacade::getAllAvailableCouriersFromBLPaczka() as $courierCode => $courierName): ?>
+                    <option value="<?php echo $courierCode; ?>"
+                            <?php echo ( get_option( 'blpaczka_package_courier' ) === $courierCode ) ? 'selected' : ''; ?>
+                    ><?php echo $courierName; ?></option>
+                <?php endforeach; ?>
             </select>
 		<?php endif; ?>
 

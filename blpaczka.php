@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.2.6
+ * Version:           1.2.7
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -24,7 +24,7 @@
  */
 
 if (true === defined('WP_DEBUG') && true === WP_DEBUG) {
-    define("BLPACZKA_PLUGIN_VERSION", '1.2.6');
+    define("BLPACZKA_PLUGIN_VERSION", '1.2.7');
 } else {
     define("BLPACZKA_PLUGIN_VERSION", time());
 }
@@ -44,9 +44,19 @@ if ( defined( 'BLPACZKA_SANDBOX' ) && BLPACZKA_SANDBOX ) {
 	define( 'BLPACZKA_MAP_URL', 'https://api.blpaczka.com' );
 }
 
+define ( 'BLPACZKA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
+define ( 'BLPACZKA_PLUGIN_ASSETS_URL',  sprintf('%spublic/assets', BLPACZKA_PLUGIN_URL) );
+define ( 'BLPACZKA_VIEWS_DIR', sprintf('%s/resources/views', __DIR__) );
+define ( 'BLPACZKA_VIEWS_CACHE_DIR', sprintf('%s/cache_blpaczka', WP_CONTENT_DIR) );
+const BLPACZKA_PLUGIN_NAME = 'blpaczka';
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+const BLPACZKA_MANAGE_PERMISSIONS = [
+        'manage_woocommerce',
+];
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/src/settings.php';
@@ -58,28 +68,9 @@ require_once __DIR__ . '/src/BLPaczkaTemplates.php';
 
 
 use BLPaczka\BLPaczkaWoocommerce\BLPaczkaWooBlocks;
+use BLPaczka\BLPaczkaWoocommerce\Helpers\AppHelper;
+use BLPaczka\BLPaczkaWoocommerce\Services\PluginService;
 
-const BLPACZKA_COURIERS      = [
-	'poczta'                    => 'Poczta',
-	'poczta_ecommerce_envelope' => 'Poczta eCommerce Koperta',
-	'dpd'                       => 'DPD',
-	'ups'                       => 'UPS',
-	'dhl'                       => 'DHL',
-	'blp_cross_border'          => 'BLP Cross-Border',
-	'blp_cross_border_eco'      => 'BLP Cross-Border Eco',
-	'fedex'                     => 'FedEx',
-	'gls'                       => 'GLS',
-	'hellman'                   => 'Hellman',
-	'inpost'                    => 'InPost',
-	'orlen'                     => 'Orlen',
-	'paczkomaty'                => 'InPost Paczkomat',
-	'paczkomaty_eco'            => 'InPost Paczkomat Eco',
-	'paczkomaty_to_door'        => 'InPost Paczkomat do drzwi',
-//	'paczkomaty_allegro_smart'  => 'InPost Paczkomat Allegro Smart',
-//	'allegro_smart_dpd'         => 'DPD Allegro Smart',
-//	'allegro_smart_ecommerce'   => 'Allegro Smart eCommerce',
-//	'allegro_smart_poczta'      => 'Allegro Smart Poczta',
-];
 
 const BLPACZKA_PUDO_COURIERS = [
 	'paczkomaty',
@@ -167,7 +158,7 @@ function BLPACZKA_checkout() {
 
 	$screen = BLPACZKA_is_HPOS() ? 'woocommerce_page_wc-orders' : 'shop_order';
 	add_meta_box(
-		'blpaczka-shipment',
+		'blpaczka-shipment-old',
 		'BLPaczka',
 		'BLPACZKA_blpaczka_shipment_meta_box',
 		$screen,
@@ -337,6 +328,9 @@ function parseAddress(string $address): array {
 }
 
 function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
+
+
+
 	$order = wc_get_order( BLPACZKA_get_order_id( $post ) );
 	if ( ! $order ) {
 		echo 'Brak zamówienia o podanym ID.';
@@ -358,18 +352,21 @@ function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
     $houseNumber     = $result['houseNumber'] ?? '';
     $apartmentNumber = $result['apartmentNumber'] ?? '';
 
-
-
     if ( BLPACZKA_is_HPOS() ) {
 		$blpaczkaOrderId = $order->get_meta( 'BLPACZKA_blpaczka_order_id' );
+        $blpaczkaReturnOrderId = $order->get_meta( 'BLPACZKA_blpaczka_return_order_id' );
+
 	} else {
 		$blpaczkaOrderId = get_post_meta( $post->ID, 'BLPACZKA_blpaczka_order_id', true );
+        $blpaczkaReturnOrderId = get_post_meta( $post->ID, 'BLPACZKA_blpaczka_return_order_id', true );
 	}
 	if ( ! empty( $blpaczkaOrderId ) ) {
 		if ( BLPACZKA_is_HPOS() ) {
-			$blpaczkaWaybillLink = $order->get_meta( 'BLPACZKA_blpaczka_waybill_link' );
+			$blpaczkaWaybillLink        = $order->get_meta( 'BLPACZKA_blpaczka_waybill_link' );
+            $blpaczkaReturnWaybillLink  = $order->get_meta( 'BLPACZKA_blpaczka_return_waybill_link' );
 		} else {
-			$blpaczkaWaybillLink = get_post_meta( $post->ID, 'BLPACZKA_blpaczka_waybill_link', true );
+			$blpaczkaWaybillLink        = get_post_meta( $post->ID, 'BLPACZKA_blpaczka_waybill_link', true );
+            $blpaczkaReturnWaybillLink  = get_post_meta( $post->ID, 'BLPACZKA_blpaczka_return_waybill_link', true );
 		}
 		$trackingResponse = wp_remote_post( esc_url( BLPACZKA_API_URL . '/api/getWaybillTracking.json' ), [
             'body' => wp_json_encode( [
@@ -450,7 +447,7 @@ function BLPACZKA_save_selected_point( \WC_Order $order, \WP_REST_Request $reque
 
 }
 
-add_action( 'current_screen', 'BLPACZKA_blpaczka_check_current_screen' );
+//add_action( 'current_screen', 'BLPACZKA_blpaczka_check_current_screen' );
 add_action( 'wp_enqueue_scripts', 'BLPACZKA_enqueue_assets' );
 add_action( 'admin_enqueue_scripts', 'BLPACZKA_admin_enqueue_assets' );
 add_action( 'woocommerce_store_api_checkout_update_order_from_request', 'BLPACZKA_save_selected_point', 11, 2 );
@@ -707,3 +704,9 @@ function BLPACZKA_get_options_by_instance($instanceName, $shippingInstanceId) {
             $shippingInstanceId
     );
 }
+
+add_action ('plugins_loaded', function () {
+    /** @var PluginService $pluginService */
+    $pluginService = AppHelper::buildInstance( PluginService::class );
+    $pluginService->init();
+});

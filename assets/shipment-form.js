@@ -149,40 +149,45 @@
 
             $(document.body).on('updated_checkout', async function () {
                 const chosenShippingMethodEl    = $('input[name^="shipping_method"]:checked');
-                const chosenShippingMethod      = chosenShippingMethodEl.val();
-                const chosenShippingMethodArr   = chosenShippingMethod.split(':');
 
-                const shippingMethodsContainerEl    = $('#shipping_method');
-                const currentShippingMethod         = {
-                    rate_id: chosenShippingMethod,
-                    method_id: chosenShippingMethodArr[0],
-                    instance_id: chosenShippingMethodArr[1],
-                    postcode: $('#billing_postcode').val()
+                if (chosenShippingMethodEl.length > 0) {
+                    const chosenShippingMethod      = chosenShippingMethodEl.val();
+                    const chosenShippingMethodArr   = chosenShippingMethod.split(':');
+
+                    const shippingMethodsContainerEl    = $('#shipping_method');
+                    const currentShippingMethod         = {
+                        rate_id: chosenShippingMethod,
+                        method_id: chosenShippingMethodArr[0],
+                        instance_id: chosenShippingMethodArr[1],
+                        postcode: $('#billing_postcode').val()
+                    }
+
+                    if (
+                        currentShippingMethod.rate_id !== blockCheckoutChosenShippingMethod.rate_id ||
+                        currentShippingMethod.postcode !== blockCheckoutChosenShippingMethod.postcode
+                    ) {
+                        blockCheckoutChosenShippingMethod = currentShippingMethod;
+
+                        BLPaczkaShipmentForm.deletePudoContainer();
+
+                        BLPaczkaShipmentForm.showLoaderForElement(shippingMethodsContainerEl);
+                        BLPaczkaShipmentForm.getChosenShippingMethodInfo(
+                            chosenShippingMethodArr[1],
+                            chosenShippingMethodArr[0]
+                        ).then((chosenShippingMethodInfo) => {
+                            if (true === chosenShippingMethodInfo.show_pudo) {
+                                BLPaczkaShipmentForm.initPudoContainer(
+                                    chosenShippingMethodEl.closest('li'),
+                                    BLPaczkaShipmentForm.getCourierCode(chosenShippingMethodInfo.courier)
+                                );
+                            }
+
+                            BLPaczkaShipmentForm.hideLoaderForElement(shippingMethodsContainerEl);
+                        });
+                    }
                 }
 
-                if (
-                    currentShippingMethod.rate_id !== blockCheckoutChosenShippingMethod.rate_id ||
-                    currentShippingMethod.postcode !== blockCheckoutChosenShippingMethod.postcode
-                ) {
-                    blockCheckoutChosenShippingMethod = currentShippingMethod;
-
-                    BLPaczkaShipmentForm.deletePudoContainer();
-
-                    BLPaczkaShipmentForm.showLoaderForElement(shippingMethodsContainerEl);
-                    BLPaczkaShipmentForm.getChosenShippingMethodInfo(
-                        chosenShippingMethodArr[1],
-                        chosenShippingMethodArr[0]
-                    ).then((chosenShippingMethodInfo) => {
-                        if (true === chosenShippingMethodInfo.show_pudo) {
-                            BLPaczkaShipmentForm.initPudoContainer(
-                                chosenShippingMethodEl.closest('li'),
-                                BLPaczkaShipmentForm.getCourierCode(chosenShippingMethodInfo.courier)
-                            );
-                        }
-
-                        BLPaczkaShipmentForm.hideLoaderForElement(shippingMethodsContainerEl);
-                    });
-                }
+                BLPaczkaCheckoutForm.initRecalculateShippingRatesAfterChangePaymentMethod();
             });
         },
 
@@ -222,7 +227,13 @@
                     message[0].outerHTML
                     + '</div>').appendTo(chosenShippingMethodContainer);
             } else {
-                const BLPACZKA_map_address  = blpaczkaMapUrl + '/pudo-map?api_type=' + courierCode + '&postalCode=' + postalCode;
+                const selectedCountry       = $('#shipping-country').val();
+                let BLPACZKA_map_address    = blpaczkaMapUrl + '/pudo-map?api_type=' + courierCode + '&postalCode=' + postalCode;
+
+                if ('PL' !== selectedCountry) {
+                    BLPACZKA_map_address += '&country=' + selectedCountry;
+                }
+
                 const BLPACZKA_modalBtn     = $('<button>', {
                     text: 'Wybierz punkt',
                     class: 'blpaczka-point-modal-btn',
@@ -357,8 +368,27 @@
         }
     }
 
+    const BLPaczkaCheckoutForm = {
+        'init' : () => {
+            BLPaczkaCheckoutForm.initRecalculateShippingRatesAfterChangePaymentMethod();
+        },
+
+        'initRecalculateShippingRatesAfterChangePaymentMethod' : () => {
+            if (false === BLPaczkaShipmentForm.isBlockCheckout()) {
+                const paymentMethodEl = $('input[name="payment_method"]');
+
+                paymentMethodEl.off('change.blpaczkaCheckoutForm');
+                paymentMethodEl.on('change.blpaczkaCheckoutForm', function () {
+                    $('body').trigger('update_checkout', {
+                        update_shipping_method: true
+                    });
+                });
+            }
+        }
+    }
 
     $(document).ready(function () {
+        BLPaczkaCheckoutForm.init();
         BLPaczkaShipmentForm.init();
     });
 })(jQuery);

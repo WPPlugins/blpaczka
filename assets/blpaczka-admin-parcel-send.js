@@ -73,7 +73,7 @@ jQuery(document).ready(function ($) {
         let json = BLPACZKA_prepareData(formData);
 
         BLPACZKA_orderCreate(json);
-    })
+    });
 
 
     $('form.blpaczka-shipment-form-list').on('submit', function (e) {
@@ -207,9 +207,8 @@ jQuery(document).ready(function ($) {
             json,
             function (response) {
                 $('.blpaczka-response-container').remove();
-                let parsedResponse = JSON.parse(response);
 
-                parsedResponse['data']['results'].forEach((result) => {
+                response['data']['results'].forEach((result) => {
                     let logoLink = result['Courier']['logo'] === '' ? blpaczkaData['pluginDirUrl'] + 'assets/img/logo_blpaczka.svg' : result['Courier']['logo'];
 
                     $('#blpaczka-get-valuation-results').append(
@@ -251,7 +250,7 @@ jQuery(document).ready(function ($) {
                     $('.blpaczka-response-container').remove();
                     let responseMessage = '';
                     try {
-                        responseMessage = JSON.parse(jqXHR.responseJSON['message']);
+                        responseMessage = jqXHR.responseJSON['message'];
                     } catch (err) {
                         responseMessage = jqXHR.responseJSON['message'];
                     }
@@ -287,35 +286,132 @@ jQuery(document).ready(function ($) {
         return JSON.stringify(object);
     }
 
+    if ($('.column-blpaczka-column .template_select').length) {
+        $('.column-blpaczka-column .template_select').selectize({
+            placeholder: 'Wybierz szablon',
+            onChange: function (value) {
+                if (!value || typeof blpaczkaTemplates === 'undefined') {
+                    console.warn('Nie wybrano szablonu lub brak danych szablonów.');
+                    return;
+                }
 
-        if ($('.column-blpaczka-column .template_select').length) {
-            $('.column-blpaczka-column .template_select').selectize({
-                placeholder: 'Wybierz szablon',
-                onChange: function (value) {
-                    if (!value || typeof blpaczkaTemplates === 'undefined') {
-                        console.warn('Nie wybrano szablonu lub brak danych szablonów.');
-                        return;
-                    }
+                const template = blpaczkaTemplates[value];
+                if (template) {
+                    const form = $(this.$input).parents('form');
+                    form.find('#type').val(template['Typ paczki'] || 'package').trigger('change');
+                    form.find('#weight').val(template['Waga paczki (kg)'] || '');
+                    form.find('#side_x').val(template['Długość paczki (cm)'] || '');
+                    form.find('#side_y').val(template['Szerokość paczki (cm)'] || '');
+                    form.find('#side_z').val(template['Wysokość paczki (cm)'] || '');
+                    form.find('#sortable').prop('checked', template['Paczka sortowalna (paczka o&nbsp;kształcie prostopadłościanu)'] || false);
+                    form.find('#no_pickup').prop('checked', template['Nie zamawiaj podjazdu'] || false);
 
-                    const template = blpaczkaTemplates[value];
-                    if (template) {
-                        const form = $(this.$input).parents('form');
-                        form.find('#type').val(template['Typ paczki'] || 'package').trigger('change');
-                        form.find('#weight').val(template['Waga paczki (kg)'] || '');
-                        form.find('#side_x').val(template['Długość paczki (cm)'] || '');
-                        form.find('#side_y').val(template['Szerokość paczki (cm)'] || '');
-                        form.find('#side_z').val(template['Wysokość paczki (cm)'] || '');
-                        form.find('#sortable').prop('checked', template['Paczka sortowalna (paczka o&nbsp;kształcie prostopadłościanu)'] || false);
-                        form.find('#no_pickup').prop('checked', template['Nie zamawiaj podjazdu'] || false);
+                    console.log('Dane formularza zaktualizowane na podstawie szablonu:', template);
+                } else {
+                    console.warn('Nie znaleziono szablonu o wartości:', value);
+                }
+            }
+        });
+    }
 
-                        console.log('Dane formularza zaktualizowane na podstawie szablonu:', template);
-                    } else {
-                        console.warn('Nie znaleziono szablonu o wartości:', value);
-                    }
+    const BLPaczkaAdminParcelSend = {
+        'init' : () => {
+
+        },
+
+        'showLoader' : () => {
+            $('#blpaczka-shipment > .inside').block({
+                message: null,
+                overlayCSS: {
+                    background: '#fff',
+                    opacity: 0.6
                 }
             });
+        },
+
+        'hideLoader' : () => {
+            $('#blpaczka-shipment > .inside').unblock();
+        },
+    }
+
+    const BLPaczkaCancelOrder = {
+        'init': () => {
+            BLPaczkaCancelOrder.initClick();
+        },
+
+        'initClick': () => {
+            const cancelOrderEl = $('.blpaczka-cancel-order');
+
+            cancelOrderEl.off('click.blpaczkaCancelOrder');
+            cancelOrderEl.on('click', function (e) {
+                e.preventDefault();
+
+                const el = $(this);
+
+                if (true === confirm('Czy na pewno chcesz anulować tą paczkę?')) {
+                    BLPaczkaAdminParcelSend.showLoader();
+                    BLPaczkaCancelOrder.sendApiRequest(
+                        parseInt(el.data('blpaczka-order-id'))
+                    )
+                }
+            })
+        },
+
+        'sendApiRequest' : (blPaczkaOrderId) => {
+            $.post(
+                window.wpApiSettings.root + 'blpaczka/cancel-order',
+                {
+                    'blpaczka_order_id' : blPaczkaOrderId,
+                    'shop_order_id'     : parseInt($('#post_ID').val())
+                }
+            ).success(() => {
+                window.location.reload();
+            }).error((response) => {
+                alert(response.responseJSON.data);
+            }).complete(() => {
+                BLPaczkaAdminParcelSend.hideLoader();
+            });
         }
+    }
 
+    if ($('.blpaczka-cancel-order').length > 0) {
+        BLPaczkaCancelOrder.init();
+    }
 
+    const BLPaczkaCreateReturnWaybill = {
+        'init' : () => {
+            BLPaczkaCreateReturnWaybill.initClick();
+        },
+
+        'initClick' : () => {
+            const createReturnWaybillEl = $('.blpaczka-create-return-waybill');
+
+            createReturnWaybillEl.off('click.blPaczkaCreateReturnWaybill');
+            createReturnWaybillEl.on('click.blPaczkaCreateReturnWaybill', function () {
+                BLPaczkaAdminParcelSend.showLoader();
+                BLPaczkaCreateReturnWaybill.sendApiRequest();
+            });
+        },
+
+        'sendApiRequest' : () => {
+            $.post(
+                window.wpApiSettings.root + 'blpaczka/create-return-order',
+                {
+                    'wc_order_id' : parseInt($('#post_ID').val())
+                }
+            ).success(() => {
+                window.location.reload();
+            }).error((response) => {
+                alert(response.responseJSON.data);
+                BLPaczkaAdminParcelSend.hideLoader();
+            }).complete(() => {
+                BLPaczkaAdminParcelSend.hideLoader();
+            });
+        }
+    }
+
+    if ($('.blpaczka-create-return-waybill').length > 0) {
+        BLPaczkaCreateReturnWaybill.init();
+    }
 
 });

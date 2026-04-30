@@ -13,7 +13,7 @@ function BLPaczka_template_settings_tab($settings_tabs)
     $settings_tabs['blpaczka_template'] = 'BLPaczka szablony';
     return $settings_tabs;
 }
-add_filter('woocommerce_settings_tabs_array', 'BLPaczka_template_settings_tab', 100);
+//add_filter('woocommerce_settings_tabs_array', 'BLPaczka_template_settings_tab', 100);
 
 function BLPaczka_template_settings_content()
 {
