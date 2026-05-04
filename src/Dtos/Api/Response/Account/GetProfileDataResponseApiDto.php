@@ -8,7 +8,7 @@ class GetProfileDataResponseApiDto
 	protected ?bool $success;
 
 	/** @var mixed|null */
-	protected mixed $message;
+	protected $message;
 
 	/** @var array|null */
 	protected ?array $profileData;

@@ -38,7 +38,7 @@ class BLPaczkaHelper
 	 *
 	 * @return mixed
 	 */
-	public static function cache (string $cacheKey, callable $callback, int $ttl = 14400): mixed
+	public static function cache (string $cacheKey, callable $callback, int $ttl = 14400)
 	{
 		$cacheKey   = self::generateCacheKey($cacheKey);
 		$cached     = get_transient($cacheKey);

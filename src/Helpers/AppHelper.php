@@ -12,13 +12,13 @@ class AppHelper
 	protected static ?Container $appContainerInstance = null;
 
 	/**
-	 * @param mixed $class
+	 * @param $class
 	 *
-	 * @return mixed
+	 * @return mixed|object|string|null
 	 * @throws BLPaczkaPluginException
 	 * @throws ReflectionException
 	 */
-	public static function buildInstance (mixed $class): mixed
+	public static function buildInstance ($class)
 	{
 		self::$appContainerInstance = (new Container())
 			->setContainerInstanceProvider();

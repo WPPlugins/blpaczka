@@ -9,12 +9,12 @@ interface RestApiRequestInterface
 	 *
 	 * @return mixed
 	 */
-	public function getParam (string $paramName): mixed;
+	public function getParam (string $paramName);
 
 	/**
 	 * @return mixed
 	 */
-	public function getBody (): mixed;
+	public function getBody ();
 
 	/**
 	 * @return array

@@ -28,7 +28,7 @@ class WordpressSettingsAdapter implements SettingsInterface
 	 *
 	 * @return mixed
 	 */
-	public function get( string $settingName ): mixed
+	public function get( string $settingName )
 	{
 		return get_option(esc_attr($settingName));
 	}

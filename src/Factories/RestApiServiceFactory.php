@@ -34,7 +34,7 @@ abstract class RestApiServiceFactory
 	protected ShopOrderInterface $shopOrder;
 
 	/** @var mixed|null */
-	protected mixed $requestBody = null;
+	protected $requestBody = null;
 
 	/**
 	 * @param RestApiResponseInterface $response

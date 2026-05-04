@@ -11,7 +11,7 @@ class WordpressTransientAdapter implements TransientInterface
 	 *
 	 * @return mixed
 	 */
-	public function get (string $cacheKey): mixed
+	public function get (string $cacheKey)
 	{
 		return get_transient($cacheKey);
 	}
@@ -23,7 +23,7 @@ class WordpressTransientAdapter implements TransientInterface
 	 *
 	 * @return bool
 	 */
-	public function set (string $cacheKey, mixed $value, int $ttl = 14400): bool
+	public function set (string $cacheKey, $value, int $ttl = 14400): bool
 	{
 		return set_transient($cacheKey, $value, $ttl);
 	}

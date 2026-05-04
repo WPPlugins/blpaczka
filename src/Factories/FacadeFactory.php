@@ -37,7 +37,7 @@ abstract class FacadeFactory
 	 *
 	 * @return mixed
 	 */
-	public static function __callStatic ($name, $arguments): mixed
+	public static function __callStatic ($name, $arguments)
 	{
 		if (null === static::$serviceSingletonName) {
 			return null;

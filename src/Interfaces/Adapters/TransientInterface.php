@@ -9,7 +9,7 @@ interface TransientInterface
 	 *
 	 * @return mixed
 	 */
-	public function get (string $cacheKey): mixed;
+	public function get (string $cacheKey);
 
 	/**
 	 * @param string $cacheKey
@@ -18,7 +18,7 @@ interface TransientInterface
 	 *
 	 * @return bool
 	 */
-	public function set (string $cacheKey, mixed $value, int $ttl = 14400): bool;
+	public function set (string $cacheKey, $value, int $ttl = 14400): bool;
 
 
 	/**

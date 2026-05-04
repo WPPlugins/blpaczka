@@ -36,7 +36,7 @@ class Container
 	 *
 	 * @return mixed
 	 */
-	public function getSingleton (string $singletonName) : mixed
+	public function getSingleton (string $singletonName)
 	{
 		return $this->singletons[$singletonName] ?? null;
 	}
@@ -89,7 +89,7 @@ class Container
 	 * @return mixed|object|string|null
 	 * @throws BLPaczkaPluginException|ReflectionException
 	 */
-	public function build(string $class): mixed
+	public function build(string $class)
 	{
 		try {
 			$reflector = new ReflectionClass($class);

@@ -36,7 +36,7 @@ class CacheService
 	 *
 	 * @return mixed
 	 */
-	public function remember (string $cacheKey, callable $callback, int $ttl = 14400): mixed
+	public function remember (string $cacheKey, callable $callback, int $ttl = 14400)
 	{
 		$cacheKey   = $this->generateCacheKey($cacheKey);
 		$cached     = $this->transient->get($cacheKey);

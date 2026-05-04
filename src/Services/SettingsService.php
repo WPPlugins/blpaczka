@@ -22,7 +22,7 @@ class SettingsService
 	 *
 	 * @return mixed
 	 */
-	public function get (string $settingName): mixed
+	public function get (string $settingName)
 	{
 		return $this->settings->get($settingName);
 	}

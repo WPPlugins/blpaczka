@@ -12,7 +12,7 @@ class WordpressRestApiResponseAdapter extends RestApiResponseFactory implements 
 	 *
 	 * @return void
 	 */
-	public function success (mixed $responseMessage): void
+	public function success ($responseMessage): void
 	{
 		wp_send_json_success($responseMessage, 200);
 		exit;
@@ -23,7 +23,7 @@ class WordpressRestApiResponseAdapter extends RestApiResponseFactory implements 
 	 *
 	 * @return void
 	 */
-	public function error (mixed $responseMessage): void
+	public function error ($responseMessage): void
 	{
 		$responseMessage = $this->prepareErrorMessage($responseMessage);
 

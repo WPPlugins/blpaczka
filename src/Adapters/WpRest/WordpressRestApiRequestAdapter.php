@@ -23,7 +23,7 @@ class WordpressRestApiRequestAdapter implements RestApiRequestInterface
 	 *
 	 * @return mixed
 	 */
-	public function getParam (string $paramName): mixed
+	public function getParam (string $paramName)
 	{
 		return $this->restApiRequest->get_param($paramName);
 	}
@@ -31,7 +31,7 @@ class WordpressRestApiRequestAdapter implements RestApiRequestInterface
 	/**
 	 * @return mixed
 	 */
-	public function getBody (): mixed
+	public function getBody ()
 	{
 		return $this->restApiRequest->get_body();
 	}

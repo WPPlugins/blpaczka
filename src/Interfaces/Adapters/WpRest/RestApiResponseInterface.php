@@ -9,12 +9,12 @@ interface RestApiResponseInterface
 	 *
 	 * @return void
 	 */
-	public function success (mixed $responseMessage): void;
+	public function success ($responseMessage): void;
 
 	/**
 	 * @param mixed $responseMessage
 	 *
 	 * @return void
 	 */
-	public function error (mixed $responseMessage): void;
+	public function error ($responseMessage): void;
 }

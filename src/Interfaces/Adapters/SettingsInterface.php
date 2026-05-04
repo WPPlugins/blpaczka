@@ -9,5 +9,5 @@ interface SettingsInterface
 	 *
 	 * @return mixed
 	 */
-	public function get (string $settingName): mixed;
+	public function get (string $settingName);
 }
