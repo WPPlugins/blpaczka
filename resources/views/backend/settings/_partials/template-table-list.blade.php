@@ -1,3 +1,4 @@
+@php use BLPaczka\BLPaczkaWoocommerce\Helpers\BLPaczkaHelper; @endphp
 @if (empty($templates) && empty($templates['list']))
     <div class="blpaczka__settings__template__table__empty">
         <div class="blpaczka__settings__template__table__empty__content">
@@ -19,23 +20,25 @@
 
     <table>
         <thead>
-            @foreach($templates['header'] as $headerLabel)
-                <th>{{ $headerLabel }}</th>
-            @endforeach
+        @foreach($templates['header'] as $headerLabel)
+            <th>{{ $headerLabel }}</th>
+        @endforeach
         <th>Akcja</th>
         </thead>
         <tbody>
-            @foreach($templates['list'] as $templateName => $templateItems)
-                <tr>
-                    @foreach($templateItems as $templateItem)
-                        <td>{{ $templateItem }}</td>
-                    @endforeach
-                    <td class="blpaczka__settings__template__table__td__actions">
-                        <button type="button" class="blpaczka__buttons" data-edit-item="{{ $templateName }}">edytuj</button>
-                        <button type="button" class="blpaczka__buttons blpaczka__buttons--red" data-delete-item="{{ $templateName }}">usuń</button>
-                    </td>
-                </tr>
-            @endforeach
+        @foreach($templates['list'] as $templateName => $templateItems)
+            <tr>
+                @foreach($templateItems as $templateItem)
+                    <td>{{ $templateItem }}</td>
+                @endforeach
+                <td class="blpaczka__settings__template__table__td__actions">
+                    <button type="button" class="blpaczka__buttons" data-edit-item="{{ $templateName }}">edytuj</button>
+                    <button type="button" class="blpaczka__buttons blpaczka__buttons--red"
+                            data-delete-item="{{ $templateName }}">usuń
+                    </button>
+                </td>
+            </tr>
+        @endforeach
         </tbody>
     </table>
 

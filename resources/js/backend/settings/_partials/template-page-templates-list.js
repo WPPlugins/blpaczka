@@ -20,13 +20,20 @@ export class BLPaczkaSettingsTemplatePageTemplatesList {
                     response.data.html
                 );
 
+                console.log('!!!!!!');
+                console.log($(templateContentDomName).find('table').length);
+                console.log('!!!!!!')
+
                 if ($(templateContentDomName).find('table').length > 0) {
                     this.showAddButton();
                 } else {
                     this.hideAddButton();
+                    new BLPaczkaSettingsTemplatePageAddEditForm().init();
                 }
 
+
                 this.initTableListActions();
+
             }
 
             BLPaczkaSettingsTemplatePage.hideLoader();

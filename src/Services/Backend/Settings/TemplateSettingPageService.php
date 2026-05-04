@@ -77,7 +77,9 @@ class TemplateSettingPageService
 	 */
 	protected function getSettings (): ?array
 	{
-		return SettingsFacade::get(OptionKeys::TEMPLATES);
+		$settings = SettingsFacade::get(OptionKeys::TEMPLATES);
+
+		return false !== $settings ? $settings : null;
 	}
 
 	/**
