@@ -22,6 +22,6 @@ class CouriersService
 	 */
 	public function getAllAvailableCouriersFromBLPaczka (): array
 	{
-		return $this->couriersApiService->getAll();
+		return (array) $this->couriersApiService->getAll();
 	}
 }
