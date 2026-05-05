@@ -4,7 +4,7 @@ Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.9
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -130,6 +130,9 @@ drobne poprawki z zarzadzaniu szablonami
 
 = 1.3.1 =
 zmiana w pobieraniu listy dostepnych kurierow
+
+= 1.3.2 =
+kompatybilność wsteczna woocommerce boxu składania zamówienia
 
 == English ==
 

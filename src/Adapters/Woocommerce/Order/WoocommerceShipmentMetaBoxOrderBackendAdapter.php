@@ -19,8 +19,12 @@ class WoocommerceShipmentMetaBoxOrderBackendAdapter implements ShipmentMetaBoxOr
 				add_meta_box(
 					'blpaczka-shipment',
 					ViewFacade::render('backend.order._partials.shipment-meta-box.logo-title'),
-					function (WC_Order $post) {
-						$this->show($post);
+					function ($post) {
+                        $order = $post instanceof WC_Order
+                            ? $post
+                            : wc_get_order($post->ID);
+
+						$this->show($order);
 					},
 					BLPACZKA_is_HPOS() ? 'woocommerce_page_wc-orders' : 'shop_order',
 					'normal',
