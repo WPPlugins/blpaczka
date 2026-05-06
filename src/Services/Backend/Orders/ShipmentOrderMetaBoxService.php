@@ -127,7 +127,7 @@ class ShipmentOrderMetaBoxService
 		return ViewFacade::render('backend.order._partials.shipment-meta-box.shipment-form', [
 			'countriesList'     => $this->countriesApiService->getList(),
 			'shopOrderDto'      => $shopOrderDto,
-			'packagesTemplates' => SettingsFacade::get('blpaczka_templates')
+			'packagesTemplates' => array_filter((array) SettingsFacade::get('blpaczka_templates'))
 		]);
 	}
 

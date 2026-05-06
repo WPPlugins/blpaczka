@@ -72,7 +72,7 @@ jQuery(document).ready(function($) {
 
         'initLoadContent' : () => {
             if ($('#woocommerce_flat_rate_blpaczka_settings_courier').length) {
-                blPaczkaShippingSettings.showLoader();
+                //blPaczkaShippingSettings.showLoader();
             }
         },
 

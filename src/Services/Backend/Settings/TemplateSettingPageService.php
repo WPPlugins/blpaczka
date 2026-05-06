@@ -104,6 +104,7 @@ class TemplateSettingPageService
 		$preparedSettings = [];
 
 		if (!empty($settings)) {
+            $settings                   = array_filter($settings);
 			$preparedSettings['header'] = array_keys(reset($settings));
 			$preparedSettings['list']   = array_map (static function ($templateItem) {
 				return array_values($templateItem);
