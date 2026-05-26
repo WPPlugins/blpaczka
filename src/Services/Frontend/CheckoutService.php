@@ -60,7 +60,7 @@ class CheckoutService
 			$priceHasTax           = 'yes' === esc_attr(get_option('woocommerce_prices_include_tax'));
 
 			if (
-                !empty($settingMarkupApiPrice) &&
+				!empty($settingMarkupApiPrice) &&
 				BLPaczkaShippingHelper::SETTINGS_MARKUP_API_PRICE_DISABLED !== $settingMarkupApiPrice
 			) {
 

@@ -70,6 +70,7 @@
 					display: flex;
 					justify-content: center;
 					gap: 1rem;
+					flex-wrap: wrap;
 
 					&__item {
 						label {
@@ -122,6 +123,12 @@
 					&__item {
 						width: calc(25% - 1rem)
 					}
+
+					@media (max-width: 768px) {
+						&__item {
+							width: calc(50% - 1rem)
+						}
+					}
 				}
 
 				&__package_params_buttons {
@@ -171,6 +178,12 @@
 
 								.blpaczka-order-metabox__form_col {
 									width: calc(33.33% - 1rem);
+								}
+
+								@media (max-width: 768px) {
+									.blpaczka-order-metabox__form_col {
+										width: calc(100% - 1rem)
+									}
 								}
 							}
 

@@ -36,11 +36,16 @@ class WoocommerceOrderAdapter implements ShopOrderInterface
 		$wcOrderShipping        = $this->wcOrder->get_address('shipping');
 
 		$shippingMethods        = $this->wcOrder->get_shipping_methods();
-		$shippingInstanceId     = reset($shippingMethods)->get_instance_id();
-		$shippingInstanceName   = reset($shippingMethods)->get_method_id();
-		$shippingSettings       = SettingsFacade::get(
-			BLPACZKA_get_options_by_instance($shippingInstanceName, $shippingInstanceId)
-		);
+
+		if (!empty($shippingMethods)) {
+			$shippingInstanceId     = reset($shippingMethods)->get_instance_id();
+			$shippingInstanceName   = reset($shippingMethods)->get_method_id();
+			$shippingSettings       = SettingsFacade::get(
+				BLPACZKA_get_options_by_instance($shippingInstanceName, $shippingInstanceId)
+			);
+		} else {
+			$shippingSettings = [];
+		}
 
 		return (new ShopOrderDtoBuilder())
 			->build([

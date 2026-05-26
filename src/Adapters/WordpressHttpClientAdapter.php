@@ -24,7 +24,8 @@ class WordpressHttpClientAdapter extends HttpClientFactory implements HttpClient
 				'url'     => $this->prepareUrl( $apiRequest->endpoint() ),
 				'method'  => $apiRequest->method(),
 				'headers' => [
-					'Content-Type' => 'application/json'
+					'Content-Type' => 'application/json',
+					'User-Agent' => 'basecuriertest'
 				],
 				'body'    => wp_json_encode( [
 					                             'auth' => [

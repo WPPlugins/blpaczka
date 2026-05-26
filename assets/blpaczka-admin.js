@@ -85,17 +85,17 @@ jQuery(document).ready(function($) {
         },
 
         'showLoader' : () => {
-            $('#woocommerce_flat_rate_blpaczka_settings_courier').closest('fieldset').block({
+            /* $('#woocommerce_flat_rate_blpaczka_settings_courier').closest('fieldset').block({
                 message: null,
                 overlayCSS: {
                     background: '#fff',
                     opacity: 0.6
                 }
-            });
+            }); */
         },
 
         'hideLoader' : () => {
-            $('#woocommerce_flat_rate_blpaczka_settings_courier').closest('fieldset').unblock();
+            //$('#woocommerce_flat_rate_blpaczka_settings_courier').closest('fieldset').unblock();
         },
     }
 

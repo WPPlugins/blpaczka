@@ -27,8 +27,13 @@ class BLPaczkaApiRepository
 					'api_key' => sanitize_text_field( get_option( 'blpaczka_auth_key' ) ),
 				]
 			] + $params ),
-			'headers' => [ 'Content-Type' => 'application/json' ]
+			'headers' => [
+				'Content-Type' => 'application/json',
+				'User-Agent' => 'basecuriertest'
+			]
 		] );
+
+		dd ($response);
 
 		if (true === $response instanceof WP_Error) {
 			throw new BLPaczkaApiException(

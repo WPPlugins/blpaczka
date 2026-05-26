@@ -36,6 +36,8 @@ class GetValuationRestApiService extends RestApiServiceFactory
 			$this->requestBody['CourierSearch']['no_pickup'] = (bool) $this->requestBody['CourierSearch']['no_pickup'];
 		}
 
+		$this->requestBody['CourierSearch']['origin'] = 'woocommerce';
+
 		$getValuationOrderResponseApiDto = $this->orderApiService->getValuation($this->requestBody);
 
 		if (!empty($getValuationOrderResponseApiDto->getResults())) {

@@ -11,7 +11,7 @@ class ShopOrderDtoBuilder
 	 *
 	 * @return ShopOrderDto
 	 */
-	public function build (array $shopOrderParams): ShopOrderDto
+	public function build (array $shopOrderParams = []): ShopOrderDto
 	{
 		$shopOrderDto = new ShopOrderDto();
 
@@ -51,8 +51,8 @@ class ShopOrderDtoBuilder
 			$shopOrderDto->setShippingTotal(null);
 		}
 
-		if (isset($shopOrderParams['shippingSettings'])) {
-			$shopOrderDto->setShippingSettings($shopOrderParams['shippingSettings']);
+		if (!empty($shopOrderParams['shippingSettings'])) {
+			$shopOrderDto->setShippingSettings((array) $shopOrderParams['shippingSettings']);
 		} else {
 			$shopOrderDto->setShippingSettings(null);
 		}

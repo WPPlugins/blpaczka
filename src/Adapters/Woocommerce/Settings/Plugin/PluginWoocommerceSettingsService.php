@@ -13,17 +13,22 @@ class PluginWoocommerceSettingsService
 	 *
 	 * @return array
 	 */
-	public function prepareSettings (string $tabName, string $sectionId): array
+	public function prepareSettings (string $tabName, string $sectionId = ''): array
 	{
 		$preparedSettings   = [];
-		$sectionSettings    = (array) SettingTabPluginSectionsEnum::getAll()[$tabName][$sectionId]
-								->getOptionKeys();
 
-		if (SettingTabPluginSectionsEnum::AUTH === $sectionId) {
-			$preparedSettings = $this->prepareAuthSectionSettings($sectionSettings);
-		} elseif (SettingTabPluginSectionsEnum::GENERAL === $sectionId) {
-			$preparedSettings = $this->prepareGeneralSectionSettings($sectionSettings);
+		$settings = SettingTabPluginSectionsEnum::getAll()[$tabName][$sectionId];
+
+		if (!empty($settings)) {
+			$sectionSettings    = $settings->getOptionKeys();
+
+			if (SettingTabPluginSectionsEnum::AUTH === $sectionId) {
+				$preparedSettings = $this->prepareAuthSectionSettings($sectionSettings);
+			} elseif (SettingTabPluginSectionsEnum::GENERAL === $sectionId) {
+				$preparedSettings = $this->prepareGeneralSectionSettings($sectionSettings);
+			}
 		}
+
 
 		return $preparedSettings;
 	}
