@@ -19,12 +19,12 @@ class CouriersApiService
 	}
 
 	/**
-	 * @return array|null
+	 * @return array
 	 */
-	public function getAll (): ?array
+	public function getAll (): array
 	{
-		return CacheFacade::remember('available_couriers', function () {
-			return $this->couriersApiRepository
+		return (array) CacheFacade::remember('available_couriers', function () {
+			return (array) $this->couriersApiRepository
 				->getAllAvailableCouriers()
 				->getAvailableCouriers();
 		});

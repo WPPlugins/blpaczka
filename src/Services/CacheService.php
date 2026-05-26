@@ -43,7 +43,10 @@ class CacheService
 
 		if (false === $cached) {
 			$cached = call_user_func($callback);
-			$this->transient->set($cacheKey, $cached, $ttl);
+
+			if (!empty($cached)) {
+				$this->transient->set($cacheKey, $cached, $ttl);
+			}
 		}
 
 		return $cached;
