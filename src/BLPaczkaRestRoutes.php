@@ -17,6 +17,14 @@ add_action('rest_api_init', function () {
             return true;
         },
     ]);
+
+	register_rest_route('blpaczka', '/download-waybill/(?P<id>\d+)', [
+		'methods' => 'GET',
+		'callback' => 'BLPACZKA_api_download_waybill',
+		'permission_callback' => function () {
+			return current_user_can('manage_woocommerce');
+		},
+	]);
 });
 
 function BLPACZKA_check_instance_pudo_map_rest_route(WP_REST_Request $request)

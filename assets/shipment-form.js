@@ -196,7 +196,7 @@
                 $.get(window.wpApiSettings.root + 'blpaczka/check-instance-pudo-map', {
                     instanceId: instanceId,
                     instanceName: instanceName
-                }).success(response => resolve(response));
+                }).done(response => resolve(response));
             });
         },
 
