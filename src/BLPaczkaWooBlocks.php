@@ -18,11 +18,12 @@ class BLPaczkaWooBlocks implements IntegrationInterface {
 
 	public function initialize() {
 		wp_register_script( 'blpaczka-integration', str_replace( '/src', '', plugin_dir_url( __FILE__ ) ) . 'assets/checkout-form.js', [
+			'wc-blocks-checkout',
 			'wp-blocks',
 			'wp-components',
 			'wp-data',
 			'wp-element',
-		], '1.312', true );
+		], BLPACZKA_PLUGIN_VERSION, true );
 
 		wp_localize_script( 'blpaczka-integration', 'blpaczkaData', [ 'nonce' => wp_create_nonce( 'blpaczka_pickup_action' ) ] );
 	}

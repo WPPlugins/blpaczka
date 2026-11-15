@@ -19,28 +19,35 @@
     };
 
     function BLPACZKA_renderPointSelector(props) {
-        let {handleLockerChange: handleChange, blpaczkaPoint: point, nonce} = props;
+        const {
+            handleLockerChange: handleChange,
+            blpaczkaPoint: point
+        } = props;
+
         const [selectedPoint, setSelectedPoint] = (0, BLPACZKA_el.useState)(null);
-        return (0, BLPACZKA_el.useEffect)((() => {
-            const selected = point;
-            setSelectedPoint(selected);
-        }), [point]), (0, BLPACZKA_el.createElement)("div", {className: "blpaczka-delivery-point-wrap"},
+
+        (0, BLPACZKA_el.useEffect)(() => {
+            setSelectedPoint(point);
+        }, [point]);
+
+        return (0, BLPACZKA_el.createElement)(
+            "div",
+            {
+                className: "blpaczka-delivery-point-wrap"
+            },
+
             (0, BLPACZKA_el.createElement)("input", {
                 id: "blpaczka-point",
                 type: "text",
-                value: point,
-                hidden: "hidden",
+                value: point || "",
+                hidden: true,
                 onChange: e => {
                     handleChange(e);
                 }
-            }),
-            (0, BLPACZKA_el.createElement)("input", {
-                type: "hidden",
-                name: "blpaczka_pickup_nonce",
-                value: blpaczkaPublic.nonce
             })
         );
     }
+
     window.wp.blockEditor;
     const {registerCheckoutBlock: registerBlock} = wc.blocksCheckout, {name: blockName} = BLPACZKA_inputParams;
     !!(0, BLPACZKA_data.select)("core/editor") && (0, BLPACZKA_blocks.registerBlockType)(blockName, {}),

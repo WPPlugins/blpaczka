@@ -178,6 +178,6 @@
             "install-path": "../rakit/validation"
         }
     ],
-    "dev": true,
+    "dev": false,
     "dev-package-names": []
 }

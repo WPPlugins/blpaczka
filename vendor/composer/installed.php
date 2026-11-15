@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
         'name' => 'blpaczka/blpaczka-woocommerce',
-        'pretty_version' => 'trunk',
-        'version' => 'dev-trunk',
-        'reference' => null,
+        'pretty_version' => 'v1.3.7',
+        'version' => '1.3.7.0',
+        'reference' => '0f7d5f270dd8eace520c7bad0c9036d278392855',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => true,
+        'dev' => false,
     ),
     'versions' => array(
         'blpaczka/blpaczka-woocommerce' => array(
-            'pretty_version' => 'trunk',
-            'version' => 'dev-trunk',
-            'reference' => null,
+            'pretty_version' => 'v1.3.7',
+            'version' => '1.3.7.0',
+            'reference' => '0f7d5f270dd8eace520c7bad0c9036d278392855',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

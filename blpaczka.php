@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.3.6
+ * Version:           1.3.7
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -23,10 +23,11 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+// Asset version: the release number in production (cacheable), a timestamp with WP_DEBUG (no stale assets during development).
 if (true === defined('WP_DEBUG') && true === WP_DEBUG) {
-    define("BLPACZKA_PLUGIN_VERSION", '1.3.6');
+    define("BLPACZKA_PLUGIN_VERSION", (string) time());
 } else {
-    define("BLPACZKA_PLUGIN_VERSION", time());
+    define("BLPACZKA_PLUGIN_VERSION", '1.3.7');
 }
 
 define( 'BLPACZKA_SANDBOX', !empty( get_option( 'blpaczka_sandbox_mode' )) && get_option( 'blpaczka_sandbox_mode' ) === 'yes' ? true : false );

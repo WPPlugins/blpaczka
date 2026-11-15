@@ -4,8 +4,8 @@ Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.9
-Stable tag: 1.3.6
-Requires PHP: 7.0
+Stable tag: 1.3.7
+Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -149,6 +149,11 @@ fix pobierania listy kurierow dla niezautoryzowanego uzytkownika
 = 1.3.6 =
 fix pobierania listy kurierow dla niezautoryzowanego uzytkownika
 
+= 1.3.7 =
+* Porządki w komponencie wyboru punktu odbioru w blokowym checkoucie
+* Poprawka wersjonowania plików JS/CSS (cache przeglądarki), porządki w integracji z blokowym checkoutem
+* Wymagana wersja PHP: 7.4 (zgodnie z wymaganiami zależności od 1.3.6)
+
 == English ==
 
 BLPaczka is a WooCommerce plugin integrating with BLPaczka, offering a wide selection of carriers and shipping points for easy shipment management.
@@ -226,4 +231,65 @@ Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
 * Fix the error when checkbox "Ship to another location" is not showed
 
 = 1.2.2 =
-* Sandbox mode fixss
+* Sandbox mode fix
+
+= 1.2.3 =
+* Map display fix
+* Order saving fix
+* API endpoints change
+
+= 1.2.4 =
+* Fix in retrieving free shipping
+* Map display fix
+
+= 1.2.5 =
+* Fix in displaying the pickup point selection button
+* Change in pickup point selection validation
+
+= 1.2.6 =
+* Fix in refreshing the map on the shortcode checkout
+* Fix in passing the cash on delivery amount to the order
+
+= 1.2.7 =
+* Changed order placement section
+* Added multi-package support
+* Changed the mechanism for retrieving available couriers
+* Shipment cancellation from the store
+* Return label generation
+* International shipping orders
+* Flat rate and dynamic pricing support
+
+= 1.2.8 =
+* Composer fix for the minimum PHP version
+
+= 1.2.9 =
+* PHP 7.4 compatibility change
+
+= 1.3 =
+* Minor fixes in template management
+
+= 1.3.1 =
+* Change in retrieving available couriers
+
+= 1.3.2 =
+* Backward compatibility of the WooCommerce order placement box
+
+= 1.3.3 =
+* Change in retrieving dynamic pricing settings
+* Change in displaying the template list
+
+= 1.3.4 =
+* Change in the settings retrieval mechanism
+* Improved responsiveness of the order placement form
+* Fixes for reported bugs
+
+= 1.3.5 =
+* Fix in retrieving the courier list for unauthorized users
+
+= 1.3.6 =
+* Fix in retrieving the courier list for unauthorized users
+
+= 1.3.7 =
+* Cleanup of the pickup point selector component in block checkout
+* JS/CSS asset versioning fix (browser cache), block checkout integration cleanup
+* Required PHP version: 7.4 (required by dependencies since 1.3.6)
