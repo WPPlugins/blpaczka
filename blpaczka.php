@@ -2,7 +2,7 @@
 /*
  * Plugin Name:       BLPaczka
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.3.7
+ * Version:           1.3.8
  * Author:            BLPaczka
  * Author URI:        https://blpaczka.com
  * Text Domain:       blpaczka
@@ -27,7 +27,7 @@
 if (true === defined('WP_DEBUG') && true === WP_DEBUG) {
     define("BLPACZKA_PLUGIN_VERSION", (string) time());
 } else {
-    define("BLPACZKA_PLUGIN_VERSION", '1.3.7');
+    define("BLPACZKA_PLUGIN_VERSION", '1.3.8');
 }
 
 define( 'BLPACZKA_SANDBOX', !empty( get_option( 'blpaczka_sandbox_mode' )) && get_option( 'blpaczka_sandbox_mode' ) === 'yes' ? true : false );
@@ -60,6 +60,7 @@ const BLPACZKA_MANAGE_PERMISSIONS = [
 ];
 
 require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/src/pickup-point.php';
 require_once __DIR__ . '/src/settings.php';
 require_once __DIR__ . '/src/BLPaczkaRestRoutes.php';
 require_once __DIR__ . '/src/BLPaczkaFSHooks.php';
@@ -72,24 +73,6 @@ use BLPaczka\BLPaczkaWoocommerce\BLPaczkaWooBlocks;
 use BLPaczka\BLPaczkaWoocommerce\Helpers\AppHelper;
 use BLPaczka\BLPaczkaWoocommerce\Services\PluginService;
 
-
-const BLPACZKA_PUDO_COURIERS = [
-	'paczkomaty',
-	'paczkomaty_eco',
-	'paczkomaty_allegro_smart',
-	'dhl',
-	'dpd',
-	'poczta',
-	'poczta_ecommerce_envelope',
-	'orlen',
-];
-
-const BLPACZKA_PUDO_REQUIRED = [
-	'paczkomaty',
-	'paczkomaty_eco',
-	'paczkomaty_allegro_smart',
-	'orlen',
-];
 
 function BLPACZKA_sandbox_notice() {
 	?>
@@ -175,6 +158,12 @@ add_filter( 'woocommerce_checkout_fields', function ( array $fields ) {
         'priority'    => 1,
     );
 
+    $fields['billing']['blpaczka-point-context'] = array(
+        'type'        => 'hidden',
+        'required'    => false,
+        'priority'    => 1,
+    );
+
     $fields['billing']['blpaczka_pickup_nonce'] = [
         'type'          => 'hidden',
         'default'       => wp_create_nonce( 'blpaczka_pickup_action' ),
@@ -182,29 +171,6 @@ add_filter( 'woocommerce_checkout_fields', function ( array $fields ) {
     ];
     return $fields;
 }, PHP_INT_MAX);
-
-function BLPACZKA_validate_pickup_point() {
-	$chosen_methods                     = WC()->session->get( 'chosen_shipping_methods' );
-    $chosen_shipping                    = $chosen_methods[0];
-    list($instance_name, $instance_id)  = explode(':', $chosen_shipping);
-
-	$shipping_settings                  = get_option(BLPACZKA_get_options_by_instance($instance_name, $instance_id));
-
-	if ( ! empty( $shipping_settings['blpaczka_require_pickup_point'] ) && $shipping_settings['blpaczka_require_pickup_point'] === 'yes' ) {
-
-        if ( ! isset( $_POST['blpaczka_pickup_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['blpaczka_pickup_nonce'] ), 'blpaczka_pickup_action' ) ) {
-			wc_add_notice( __( 'Error', 'blpaczka' ), 'error' );
-
-			return;
-		}
-
-		if ( empty( $_POST['blpaczka-point'] ) ) {
-			wc_add_notice( __( 'Proszę wybrać punkt odbioru.', 'blpaczka' ), 'error' );
-
-		}
-	}
-
-}
 
 add_action( 'woocommerce_checkout_process', 'BLPACZKA_validate_pickup_point' );
 
@@ -409,43 +375,6 @@ function BLPACZKA_blpaczka_shipment_meta_box( $post ) {
 			echo 'Nie wybrano metody dostawy';
 		}
 	}
-}
-
-function BLPACZKA_save_selected_point( \WC_Order $order, \WP_REST_Request $request ) {
-	$orderId               = BLPACZKA_get_order_id( $order );
-	$shipping_methods      = $order->get_shipping_methods();
-	$requires_pickup_point = false;
-
-	foreach ( $shipping_methods as $shipping_method ) {
-		$instance_id = $shipping_method->get_instance_id();
-		$method_id   = $shipping_method->get_method_id();
-
-		$settings = get_option( 'woocommerce_' . $method_id . '_' . $instance_id . '_settings' );
-
-		if ( ! empty( $settings['blpaczka_require_pickup_point'] ) && $settings['blpaczka_require_pickup_point'] === 'yes' ) {
-			$requires_pickup_point = true;
-			break;
-		}
-	}
-
-	$checkoutData = json_decode( $request->get_body(), true )['extensions'];
-
-    if (null !== $checkoutData) {
-        if ( ! empty( $checkoutData['blpaczka']['blpaczka-point'] ) ) {
-            $selectedPoint = sanitize_text_field( $checkoutData['blpaczka']['blpaczka-point'] );
-
-            if ( BLPACZKA_is_HPOS() ) {
-                $order->add_meta_data( 'blpaczka_selected_point', $selectedPoint );
-                $order->save();
-            } else {
-                update_post_meta( $orderId, 'blpaczka_selected_point', $selectedPoint );
-            }
-        } elseif ( $requires_pickup_point ) {
-            throw new \WC_REST_Exception( 'woocommerce_rest_invalid_request', esc_html( 'Proszę wybrać punkt odbioru.' ), 400 );
-        }
-    }
-
-
 }
 
 //add_action( 'current_screen', 'BLPACZKA_blpaczka_check_current_screen' );

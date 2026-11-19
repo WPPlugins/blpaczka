@@ -44,9 +44,7 @@ function BLPACZKA_check_instance_pudo_map($instanceId, $instanceName=NULL)
     $isPudo = in_array($courierName, BLPACZKA_PUDO_COURIERS);
 
 
-    $show_pudo = in_array($courierName, BLPACZKA_PUDO_REQUIRED) ?
-    true : 
-    (isset($shipping_settings['blpaczka_require_pickup_point']) && $shipping_settings['blpaczka_require_pickup_point']  === 'yes');
+    $show_pudo = BLPACZKA_instance_requires_point($shipping_settings);
 
     if ($isPudo) {
         return [

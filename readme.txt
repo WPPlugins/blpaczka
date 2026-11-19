@@ -4,7 +4,7 @@ Contributors: BL Logistics sp. z o.o.
 Tags: blpaczka, woocommerce, shipping, przesyłki, paczka
 Requires at least: 5.3
 Tested up to: 6.9
-Stable tag: 1.3.7
+Stable tag: 1.3.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -154,6 +154,11 @@ fix pobierania listy kurierow dla niezautoryzowanego uzytkownika
 * Poprawka wersjonowania plików JS/CSS (cache przeglądarki), porządki w integracji z blokowym checkoutem
 * Wymagana wersja PHP: 7.4 (zgodnie z wymaganiami zależności od 1.3.6)
 
+= 1.3.8 =
+* Poprawka: wybór punktu odbioru - po zmianie dostawy lub adresu klient jest proszony o ponowny wybór punktu
+* Poprawka: wyświetlanie mapy punktów odbioru, w tym dla przesyłek zagranicznych
+* Poprawka: wyświetlanie stawek dostawy w checkoucie
+
 == English ==
 
 BLPaczka is a WooCommerce plugin integrating with BLPaczka, offering a wide selection of carriers and shipping points for easy shipment management.
@@ -293,3 +298,8 @@ Yes, a free account at [BLPaczka](https://blpaczka.com) is required.
 * Cleanup of the pickup point selector component in block checkout
 * JS/CSS asset versioning fix (browser cache), block checkout integration cleanup
 * Required PHP version: 7.4 (required by dependencies since 1.3.6)
+
+= 1.3.8 =
+* Fix: pickup point selection - after the delivery method or address changes, the customer is asked to choose a point again
+* Fix: pickup point map display, including international shipments
+* Fix: delivery rates display at checkout

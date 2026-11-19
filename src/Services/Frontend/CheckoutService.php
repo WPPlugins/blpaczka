@@ -107,6 +107,7 @@ class CheckoutService
 								"cover"        => "0",
 								"sortable"     => 'yes' === esc_attr( get_option( 'blpaczka_package_sortable' ) ),
 								"no_pickup"    => "false",
+								"origin"       => "woocommerce",
 							],
 						];
 
@@ -139,13 +140,10 @@ class CheckoutService
 								$blPaczkaValuation = $this->orderApiService->getValuation($blPaczkaValuationParams);
 
 								if (null !== $blPaczkaValuation->getResults()) {
+									$requiresPickupPoint = BLPACZKA_instance_requires_point( $settingsRateInstance );
+
 									foreach ( $blPaczkaValuation->getResults() as $blPaczkaValuationResult ) {
-										if (
-											( 'yes' === $settingsRateInstance['blpaczka_require_pickup_point'] &&
-											  true === $blPaczkaValuationResult['Courier']['taker_point_required'] ) ||
-											( 'no' === $settingsRateInstance['blpaczka_require_pickup_point'] &&
-											  false === $blPaczkaValuationResult['Courier']['taker_point_required'] )
-										) {
+										if ( $requiresPickupPoint === $blPaczkaValuationResult['Courier']['taker_point_required'] ) {
 											$blPaczkaCost = true === $priceHasTax ?
 												$blPaczkaValuationResult['Price']['netto'] :
 												$blPaczkaValuationResult['Price']['value'];

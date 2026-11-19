@@ -21,7 +21,9 @@
     function BLPACZKA_renderPointSelector(props) {
         const {
             handleLockerChange: handleChange,
-            blpaczkaPoint: point
+            blpaczkaPoint: point,
+            handleContextChange,
+            blpaczkaPointContext: pointContext
         } = props;
 
         const [selectedPoint, setSelectedPoint] = (0, BLPACZKA_el.useState)(null);
@@ -44,6 +46,16 @@
                 onChange: e => {
                     handleChange(e);
                 }
+            }),
+
+            (0, BLPACZKA_el.createElement)("input", {
+                id: "blpaczka-point-context",
+                type: "text",
+                value: pointContext || "",
+                hidden: true,
+                onChange: e => {
+                    handleContextChange(e);
+                }
             })
         );
     }
@@ -54,11 +66,16 @@
         registerBlock({
             metadata: BLPACZKA_inputParams, component: props => {
                 let {checkoutExtensionData: extData} = props;
-                const [selectedPoint, setSelectedPoint] = (0, BLPACZKA_el.useState)(null), [pointInput, setPointInput] = (0, BLPACZKA_el.useState)(""), {setExtensionData: setExtData} = extData;
+                const [selectedPoint, setSelectedPoint] = (0, BLPACZKA_el.useState)(null), [pointInput, setPointInput] = (0, BLPACZKA_el.useState)(""), [contextInput, setContextInput] = (0, BLPACZKA_el.useState)(""), {setExtensionData: setExtData} = extData;
                 return (0, BLPACZKA_el.useEffect)((() => {
                     setExtData("blpaczka", "blpaczka-point", pointInput);
-                }), [setExtData, pointInput]), (0, BLPACZKA_el.createElement)(BLPACZKA_el.Fragment, null, (0, BLPACZKA_el.createElement)(BLPACZKA_OrderMeta, null, (0, BLPACZKA_el.createElement)(BLPACZKA_renderPointSelector, {
+                    setExtData("blpaczka", "blpaczka-point-context", contextInput);
+                }), [setExtData, pointInput, contextInput]), (0, BLPACZKA_el.createElement)(BLPACZKA_el.Fragment, null, (0, BLPACZKA_el.createElement)(BLPACZKA_OrderMeta, null, (0, BLPACZKA_el.createElement)(BLPACZKA_renderPointSelector, {
                     blpaczkaPoint: pointInput,
+                    blpaczkaPointContext: contextInput,
+                    handleContextChange: e => {
+                        setContextInput(e.target.value);
+                    },
                     handleLockerChange: e => {
                         const value = e.target.value;
                         setSelectedPoint(e.target.value), setPointInput(e.target.value);

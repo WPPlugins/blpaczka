@@ -203,7 +203,12 @@
     transition: background-color 0.3s;
 }
 
+/* Sized with CSS, not width/height attributes: themes (e.g. Twenty Twenty-One responsive-embeds.js)
+   turn those attributes into max-height on every iframe, measured while the modal is display: none. */
 .blpaczka-point-iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
     border: none;
     overflow: hidden;
 }
