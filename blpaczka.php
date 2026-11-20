@@ -1,10 +1,10 @@
 <?php
 /*
- * Plugin Name:       BLPaczka
+ * Plugin Name:       Base Courier
  * Description:       Tanie przesyłki prosto z Twojego sklepu
- * Version:           1.3.8
- * Author:            BLPaczka
- * Author URI:        https://blpaczka.com
+ * Version:           1.3.9
+ * Author:            Base Courier
+ * Author URI:        https://basecourier.com
  * Text Domain:       blpaczka
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,7 +27,7 @@
 if (true === defined('WP_DEBUG') && true === WP_DEBUG) {
     define("BLPACZKA_PLUGIN_VERSION", (string) time());
 } else {
-    define("BLPACZKA_PLUGIN_VERSION", '1.3.8');
+    define("BLPACZKA_PLUGIN_VERSION", '1.3.9');
 }
 
 define( 'BLPACZKA_SANDBOX', !empty( get_option( 'blpaczka_sandbox_mode' )) && get_option( 'blpaczka_sandbox_mode' ) === 'yes' ? true : false );
