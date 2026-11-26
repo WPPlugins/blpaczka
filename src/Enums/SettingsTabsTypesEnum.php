@@ -18,8 +18,8 @@ class SettingsTabsTypesEnum extends Enum
 	 * @var array|string[]
 	 */
 	protected static array $labels = [
-		self::PLUGIN    => 'BLPaczka',
-		self::TEMPLATE  => 'BLPaczka szablony',
+		self::PLUGIN    => 'Base Courier',
+		self::TEMPLATE  => 'Base Courier szablony',
 	];
 
 	/**

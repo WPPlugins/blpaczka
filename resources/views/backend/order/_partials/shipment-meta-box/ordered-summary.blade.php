@@ -4,7 +4,7 @@
     <div class="blpaczka-order-metabox__ordered_summary__title">Dziękujemy za złożenie zamówienia :-)</div>
     <div class="blpaczka-order-metabox__ordered_summary__basic_info">
         <div class="blpaczka-order-metabox__ordered_summary__basic_info__blPaczka_number">
-            <label>Numer zamówienia w BLPaczka:</label>
+            <label>Numer zamówienia w Base Courier:</label>
             <a href="{{ BLPaczkaHelper::getOrderDetailsUrl($blPaczkaOrderId) }}" target="_blank">
                 #{{ $blPaczkaOrderId }}
             </a>

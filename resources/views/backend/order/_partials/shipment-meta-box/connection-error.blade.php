@@ -4,9 +4,9 @@
         <img src="{{ BLPaczkaHelper::assetUrl('img/connection-error.png') }}"/>
     </div>
     <div class="blpaczka-order-metabox__connection-error__description">
-        <h3>Błąd połączenia z BLPaczka :-(</h3>
+        <h3>Błąd połączenia z Base Courier :-(</h3>
         <p>
-            Wystąpił błąd podczas pobierania informacji o koncie w BLPaczka.
+            Wystąpił błąd podczas pobierania informacji o koncie w Base Courier.
         </p>
         <p>
             Prosimy zweryfikować poprawność wprowadzonego klucza API.

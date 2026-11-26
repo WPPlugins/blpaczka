@@ -3,7 +3,7 @@
         'name' => 'blpaczka/blpaczka-woocommerce',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '76244c1dc844ad429ba309878501f7c81eb60286',
+        'reference' => '1d583701eeb7e29c89fe89700c01dcf037f1626d',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'blpaczka/blpaczka-woocommerce' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '76244c1dc844ad429ba309878501f7c81eb60286',
+            'reference' => '1d583701eeb7e29c89fe89700c01dcf037f1626d',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

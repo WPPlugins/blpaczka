@@ -105,9 +105,9 @@ $cod_amount = $is_cod_payment ? $orderSum : 0;
                                             name="CourierSearch.courier_code">
                                         <option value="">Dowolny</option>
                                         <?php foreach (CouriersFacade::getAllAvailableCouriersFromBLPaczka() as $courierCode => $courierName): ?>
-                                            <option value="<?php echo $courierCode; ?>"
+                                            <option value="<?php echo esc_attr( $courierCode ); ?>"
                                                     <?php echo ( get_option( 'blpaczka_package_courier' ) === $courierCode ) ? 'selected' : ''; ?>
-                                            ><?php echo $courierName; ?></option>
+                                            ><?php echo esc_html( $courierName ); ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 <?php endif; ?>

@@ -4,7 +4,7 @@ Contributors: blpaczka
 Tags: woocommerce, courier, pickup point
 Requires at least: 5.3
 Tested up to: 6.9
-Stable tag: 1.3.9
+Stable tag: 1.3.10
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -47,9 +47,9 @@ To use the plugin, create an account at [Base Courier](https://basecourier.com/p
 
 Aby zainstalować wtyczkę Base Courier w swoim sklepie WooCommerce:
 
-1. Znajdź wtyczkę w sklepie WordPress (zakładka Wtyczki/Pluginy).
+1. W panelu WordPress przejdź do Wtyczki > Dodaj nową i wyszukaj "Base Courier".
 2. Zainstaluj i aktywuj wtyczkę.
-3. Przejdź do WooCommerce > Ustawienia > BLPaczka, aby skonfigurować wtyczkę.
+3. Przejdź do WooCommerce > Ustawienia > Base Courier, aby skonfigurować wtyczkę.
 4. Wygeneruj klucze API w [Base Courier](https://basecourier.com) i uzupełnij ustawienia wtyczki.
 
 W razie pytań skontaktuj się z nami poprzez [formularz kontaktowy](https://basecourier.com/kontakt).
@@ -58,11 +58,10 @@ W razie pytań skontaktuj się z nami poprzez [formularz kontaktowy](https://bas
 
 To install the Base Courier plugin in your WooCommerce store:
 
-1. Download the plugin from WordPress.org.
-2. In the WordPress admin panel, go to "Plugins" > "Add New", then select the downloaded ZIP file.
-3. Install and activate the plugin.
-4. Go to WooCommerce > Settings > BLPaczka to configure the plugin.
-5. Generate API keys at [Base Courier](https://basecourier.com) and fill in the plugin settings.
+1. In the WordPress admin panel, go to Plugins > Add New and search for "Base Courier".
+2. Install and activate the plugin.
+3. Go to WooCommerce > Settings > Base Courier to configure the plugin.
+4. Generate API keys at [Base Courier](https://basecourier.com) and fill in the plugin settings.
 
 If you have any questions, contact us through the [contact form](https://basecourier.com/kontakt).
 
@@ -239,3 +238,11 @@ Każda wersja: najpierw pozycje po polsku, potem po angielsku. / Each version: P
 = 1.3.9 =
 * Zmiana nazwy i logo wtyczki na Base Courier, aktualizacja opisu i linków
 * Plugin name and logo changed to Base Courier, updated description and links
+
+= 1.3.10 =
+* Nazwa Base Courier w panelu: zakładki ustawień, integracja Flexible Shipping, ustawienia metody wysyłki i komunikaty w szczegółach zamówienia
+* Ujednolicona instrukcja instalacji
+* Czytelne nazwy przewoźników (np. „InPost Paczkomat” zamiast „paczkomaty”) w ustawieniach metody wysyłki, przy domyślnym przewoźniku i w formularzu przesyłki
+* Base Courier name in the admin panel: settings tabs, Flexible Shipping integration, shipping method settings and messages on the order screen
+* Unified installation instructions
+* Readable carrier names (e.g. "InPost Paczkomat" instead of "paczkomaty") in the shipping method settings, the default carrier setting and the shipment form

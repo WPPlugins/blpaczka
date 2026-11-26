@@ -14,7 +14,7 @@ function BLPACZKA_integration_options($options)
     $shipping_methods = BLPACZKA_get_shipping_methods();
 
 
-        $options['blpaczka'] = __('BLPaczka', 'blpaczka');
+        $options['blpaczka'] = __('Base Courier', 'blpaczka');
 
     return $options;
 }
@@ -23,7 +23,7 @@ add_filter('flexible_shipping_integration_options', 'BLPACZKA_integration_option
 function BLPACZKA_method_integration_col($col, $shipping_method)
 {
     if (isset($shipping_method['method_integration']) && 'blpaczka' === $shipping_method['method_integration']) {
-        $col = __('BLPaczka Shipping Services', 'blpaczka');
+        $col = __('Base Courier Shipping Services', 'blpaczka');
     }
 
     return $col;

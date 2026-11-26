@@ -452,7 +452,7 @@ function BLPACZKA_your_custom_html_output() {
 function BLPACZKA_add_custom_shipping_option( $fields ) {
 
     $fields['blpaczka_settings_courier'] = [
-            'title'   => 'Wybierz przewoźnika dla dostaw z BLPaczka',
+            'title'   => 'Wybierz przewoźnika dla dostaw z Base Courier',
             'class'   => '',
             'css'     => 'min-width:300px;',
             'default' => 'dowolny',
